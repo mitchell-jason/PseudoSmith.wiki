@@ -667,48 +667,31 @@ MENU
 
 ## 5. Worked example — a contact form
 
-In the UI-framework role the host language (not shown) supplies the data and handles the `POST`; in
-the static-site role the same markup renders but the `action` would point at an external handler.
-Styling is deferred to [CSS](css.md).
-
-```text
-// TARGET_UI_FRAMEWORK : HTML   (host language handles the POST)
-WINDOW "Contact us"
-    GROUPBOX "Your details"
-        LABEL "Name"
-        TEXTBOX name
-        LABEL "Email"
-        TEXTBOX email
-        LABEL "Message"
-        TEXTAREA message
-        BUTTON "Send" WHEN_CLICKED submit
+Create a new page called "Contact us", with a form GROUPBOX to capture Name, Email and Message.
+All three are not NULLABLE. The Email should be VALIDATED, and the Message should be a TEXTAREA
+with a maximum CHAR count of 2000.
 ```
 ```html
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Contact us</title></head>
+<head><meta charset="utf-8"><title>Contact us</title></head>   <!-- "a new page called Contact us" -->
 <body>
-  <form method="post" action="/contact">     <!-- WHEN_CLICKED -> form POST -->
-    <fieldset>                                <!-- GROUPBOX -->
-      <legend>Your details</legend>
-      <label for="name">Name</label>          <!-- LABEL -->
-      <input type="text" id="name" name="name">        <!-- TEXTBOX -->
+  <form method="post" action="/contact">
+    <fieldset>                                                 <!-- GROUPBOX "to capture …" -->
+      <legend>Contact us</legend>
+      <label for="name">Name</label>
+      <input type="text" id="name" name="name" required>       <!-- not NULLABLE -> required -->
       <label for="email">Email</label>
-      <input type="text" id="email" name="email">
+      <input type="email" id="email" name="email" required>    <!-- VALIDATED -> type=email; not NULLABLE -> required -->
       <label for="message">Message</label>
-      <textarea id="message" name="message"></textarea> <!-- TEXTAREA -->
-      <button type="submit">Send</button>     <!-- BUTTON -->
+      <textarea id="message" name="message"                    <!-- TEXTAREA -->
+                maxlength="2000" required></textarea>          <!-- maximum CHAR 2000 -> maxlength; not NULLABLE -> required -->
+      <button type="submit">Send</button>
     </fieldset>
   </form>
 </body>
 </html>
 ```
-
-What the translator inferred without pausing: the document scaffold (`<!doctype>`, `<head>`,
-`charset`), `for`/`id` wiring between `LABEL` and its control, and the `<form>` wrapper implied by
-`WHEN_CLICKED` on a server-rendered page. What it would report: that the form's `action` handler is
-the host language's responsibility (or, in the static-site role, must be an external URL), and that
-`TEXTBOX email` is `type="text"` (not `type="email"`) unless the blueprint asks for email validation.
 
 ---
 
