@@ -591,7 +591,7 @@ public sealed class ContactForm : Form                 // WINDOW "Contact"
 
     private void Submit(string name, string country, bool subscribe) { /* … */ }
 }
-
+```
 ---
 
 ## 6. What makes WinForms pause (Step 3.3)
