@@ -27,7 +27,7 @@ language** that WPF runs on, exactly as the [C# platform page](../platforms/csha
 this page splits two responsibilities:
 
 - **WPF = the view.** Windows, panels, controls, styling, and events. This page's §4.9.
-- **C# = everything else.** All non-GUI anchors defer to [C#](../platforms/csharp.md); WPF adds
+- **.NET (C#, F#, VB.NET) = everything else.** All non-GUI anchors defer to the appropriate supporting Language; WPF adds
   nothing to them.
 
 A runnable WPF app (`App.xaml` + `Window`) upgrades delivery to at least `both`
