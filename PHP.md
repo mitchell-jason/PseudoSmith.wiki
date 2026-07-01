@@ -35,9 +35,9 @@ Two things about PHP shape almost every decision and are worth getting right in 
 | `TARGET_LANGUAGE: PHP` | Required. |
 | `TARGET_PLATFORM` | Required, but does **not** resolve CLI-vs-web SAPI on its own. |
 | `TARGET_LANGUAGE_VERSION` | Defaults to `8.1+`. Set `7.4` (etc.) to get fallbacks instead of `match`/enums/union types. |
-| `DATABASE_PROVIDER` | Conditionally required as soon as any `DATABASE.*` anchor or persistence intent appears. Picks the PDO driver. |
+| `DATABASE_PROVIDER` | Picks the PDO driver + SQL dialect. Defaults to MySQL (pdo_mysql) when a DATABASE.* anchor appears and none is declared |
 | `DATABASE_DRIVER` | Declares a non-PDO or non-standard driver. |
-| `TARGET_UI_FRAMEWORK` | PHP has **no native GUI**. GUI anchors require this; `HTML` maps controls to markup (see §4.9). |
+| `TARGET_UI_FRAMEWORK` | PHP has no native GUI. GUI anchors default to HTML/CSS when none is declared — reported (see §4.9).|
 | `NAMING_CONVENTIONS` | PHP idiom is `camelCase` methods / `PascalCase` classes; honored if set. |
 
 See `references/header-schema.md` for the full schema.
@@ -1675,9 +1675,6 @@ the output. On PHP, the common triggers are:
 
 - **Runtime context unclear** — the blueprint touches request/response globals, sessions,
   cookies, or CLI args but doesn't say CLI vs web SAPI.
-- **GUI anchors with no `TARGET_UI_FRAMEWORK`** — it will not default to HTML.
-- **Database intent with no `DATABASE_PROVIDER`**, or a non-standard driver with no
-  `DATABASE_DRIVER`.
 - **Security-sensitive intent without a mechanism** — "store password securely", session
   policy, token signing, encryption with no algorithm/key policy.
 - **Serialization/compression format unspecified** when it changes behavior.
