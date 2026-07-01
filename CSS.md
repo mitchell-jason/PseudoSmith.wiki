@@ -28,7 +28,43 @@ The split to keep straight:
 - **Host language = behaviour** (UI-framework role only). All logic. See that language's platform
   page (e.g. [PHP](../platforms/php.md), [C#](../platforms/csharp.md)).
 
-CSS is realized together with HTML; on multi-GUI languages a framework must be in play before visual
+CSS is realized together with HTML; on multi-GUI languaContinuing the [HTML](html.md) contact form. A blueprint is free-form prose — sentences, not an
+indented anchor tree — with the anchors woven in as capitalised keywords. Each anchor names what is
+being styled and which visual property applies (the guardrails); the surrounding **natural language**
+carries the intent the translator must resolve into a concrete value — "a very light grey" → a chosen
+shade, "not full-bleed" → `max-width`, "darken on hover" → a whole extra `:hover` rule.
+
+```text
+Style the contact form's PANEL with a very light grey BACKCOLOUR, roomy PADDING on every
+side, a readable WIDTH that is not full-bleed, and a faint hairline BORDER. Give the "Send"
+BUTTON white FORECOLOUR text on the brand-blue BACKCOLOUR, a clickable CURSOR, and darken it
+a little on hover.
+```
+```css
+form {                          /* PANEL */
+  background-color: #fafafa;    /* "a very light grey" -> resolved shade */
+  padding: 16px;                /* "roomy on every side" -> a comfortable amount */
+  max-width: 480px;             /* "readable, not full-bleed" -> capped, not fixed */
+  border: 1px solid #ddd;       /* "a faint hairline" -> 1px solid */
+}
+
+button {                          /* BUTTON */
+  color: white;                   /* FORECOLOUR white */
+  background-color: var(--brand); /* "the brand blue" -> the design token (§4.3) */
+  cursor: pointer;                /* "clickable" */
+}
+button:hover {                    /* "darken a little on hover" -> generated rule */
+  background-color: #0055aa;
+}
+```
+
+The anchors alone would have produced empty rule blocks with a selector; the natural language is what
+filled in the shade, the spacing, the capped-not-fixed width, and generated the `:hover` rule that no
+anchor asked for. What the translator inferred without pausing: the selector for each element (from
+the HTML structure), and that "not full-bleed" means `max-width` rather than a hard `width`. What it
+would report: that the exact shade (`#fafafa`), the padding amount, and the hover darkening are
+readings of vague terms (assumptions, not given values), and that any `ROTATE`/`TRANSLATE` needs the
+CSS Transforms module.ges a framework must be in play before visual
 anchors are styled, and hosts whose only GUI target is the web (e.g. [PHP](../platforms/php.md))
 default to HTML/CSS and report it.
 
@@ -73,7 +109,43 @@ over program data: a stylesheet is an organizational unit that links other style
 `@media`/`@supports`/`@container` apply rules conditionally. Where an anchor has no CSS form the row
 is kept and the **Usage** column says **Not Supported**: *structure and interaction*
 (Containers, Controls, Events) belong to **[HTML](html.md)** (though some interaction *states* style
-via pseudo-classes — see §4.9); everything else is emitted by the **host language** — see its
+via pseudo-classes — see §4.9); everything else is emitted by the **hostContinuing the [HTML](html.md) contact form. A blueprint is free-form prose — sentences, not an
+indented anchor tree — with the anchors woven in as capitalised keywords. Each anchor names what is
+being styled and which visual property applies (the guardrails); the surrounding **natural language**
+carries the intent the translator must resolve into a concrete value — "a very light grey" → a chosen
+shade, "not full-bleed" → `max-width`, "darken on hover" → a whole extra `:hover` rule.
+
+```text
+Style the contact form's PANEL with a very light grey BACKCOLOUR, roomy PADDING on every
+side, a readable WIDTH that is not full-bleed, and a faint hairline BORDER. Give the "Send"
+BUTTON white FORECOLOUR text on the brand-blue BACKCOLOUR, a clickable CURSOR, and darken it
+a little on hover.
+```
+```css
+form {                          /* PANEL */
+  background-color: #fafafa;    /* "a very light grey" -> resolved shade */
+  padding: 16px;                /* "roomy on every side" -> a comfortable amount */
+  max-width: 480px;             /* "readable, not full-bleed" -> capped, not fixed */
+  border: 1px solid #ddd;       /* "a faint hairline" -> 1px solid */
+}
+
+button {                          /* BUTTON */
+  color: white;                   /* FORECOLOUR white */
+  background-color: var(--brand); /* "the brand blue" -> the design token (§4.3) */
+  cursor: pointer;                /* "clickable" */
+}
+button:hover {                    /* "darken a little on hover" -> generated rule */
+  background-color: #0055aa;
+}
+```
+
+The anchors alone would have produced empty rule blocks with a selector; the natural language is what
+filled in the shade, the spacing, the capped-not-fixed width, and generated the `:hover` rule that no
+anchor asked for. What the translator inferred without pausing: the selector for each element (from
+the HTML structure), and that "not full-bleed" means `max-width` rather than a hard `width`. What it
+would report: that the exact shade (`#fafafa`), the padding amount, and the hover darkening are
+readings of vague terms (assumptions, not given values), and that any `ROTATE`/`TRANSLATE` needs the
+CSS Transforms module. language** — see its
 platform page.
 
 ### 4.1 Organization & dependencies
@@ -129,7 +201,43 @@ custom property, and `@scope` encapsulates rules.
 
 **Example** — `CLASS` names a reusable style; the prose names the selector:
 
+```textContinuing the [HTML](html.md) contact form. A blueprint is free-form prose — sentences, not an
+indented anchor tree — with the anchors woven in as capitalised keywords. Each anchor names what is
+being styled and which visual property applies (the guardrails); the surrounding **natural language**
+carries the intent the translator must resolve into a concrete value — "a very light grey" → a chosen
+shade, "not full-bleed" → `max-width`, "darken on hover" → a whole extra `:hover` rule.
+
 ```text
+Style the contact form's PANEL with a very light grey BACKCOLOUR, roomy PADDING on every
+side, a readable WIDTH that is not full-bleed, and a faint hairline BORDER. Give the "Send"
+BUTTON white FORECOLOUR text on the brand-blue BACKCOLOUR, a clickable CURSOR, and darken it
+a little on hover.
+```
+```css
+form {                          /* PANEL */
+  background-color: #fafafa;    /* "a very light grey" -> resolved shade */
+  padding: 16px;                /* "roomy on every side" -> a comfortable amount */
+  max-width: 480px;             /* "readable, not full-bleed" -> capped, not fixed */
+  border: 1px solid #ddd;       /* "a faint hairline" -> 1px solid */
+}
+
+button {                          /* BUTTON */
+  color: white;                   /* FORECOLOUR white */
+  background-color: var(--brand); /* "the brand blue" -> the design token (§4.3) */
+  cursor: pointer;                /* "clickable" */
+}
+button:hover {                    /* "darken a little on hover" -> generated rule */
+  background-color: #0055aa;
+}
+```
+
+The anchors alone would have produced empty rule blocks with a selector; the natural language is what
+filled in the shade, the spacing, the capped-not-fixed width, and generated the `:hover` rule that no
+anchor asked for. What the translator inferred without pausing: the selector for each element (from
+the HTML structure), and that "not full-bleed" means `max-width` rather than a hard `width`. What it
+would report: that the exact shade (`#fafafa`), the padding amount, and the hover darkening are
+readings of vague terms (assumptions, not given values), and that any `ROTATE`/`TRANSLATE` needs the
+CSS Transforms module.
 CLASS "card" — the reusable card style
 ```
 ```css
@@ -190,7 +298,43 @@ type, which covers the numeric/identifier cases only.
 | `DATE` | — | Not Supported |
 | `DATETIME` | — | Not Supported |
 | `TIME` | — | Not Supported |
-| `GUID` | — | Not Supported |
+| `GUID` | — | Not Supported |Continuing the [HTML](html.md) contact form. A blueprint is free-form prose — sentences, not an
+indented anchor tree — with the anchors woven in as capitalised keywords. Each anchor names what is
+being styled and which visual property applies (the guardrails); the surrounding **natural language**
+carries the intent the translator must resolve into a concrete value — "a very light grey" → a chosen
+shade, "not full-bleed" → `max-width`, "darken on hover" → a whole extra `:hover` rule.
+
+```text
+Style the contact form's PANEL with a very light grey BACKCOLOUR, roomy PADDING on every
+side, a readable WIDTH that is not full-bleed, and a faint hairline BORDER. Give the "Send"
+BUTTON white FORECOLOUR text on the brand-blue BACKCOLOUR, a clickable CURSOR, and darken it
+a little on hover.
+```
+```css
+form {                          /* PANEL */
+  background-color: #fafafa;    /* "a very light grey" -> resolved shade */
+  padding: 16px;                /* "roomy on every side" -> a comfortable amount */
+  max-width: 480px;             /* "readable, not full-bleed" -> capped, not fixed */
+  border: 1px solid #ddd;       /* "a faint hairline" -> 1px solid */
+}
+
+button {                          /* BUTTON */
+  color: white;                   /* FORECOLOUR white */
+  background-color: var(--brand); /* "the brand blue" -> the design token (§4.3) */
+  cursor: pointer;                /* "clickable" */
+}
+button:hover {                    /* "darken a little on hover" -> generated rule */
+  background-color: #0055aa;
+}
+```
+
+The anchors alone would have produced empty rule blocks with a selector; the natural language is what
+filled in the shade, the spacing, the capped-not-fixed width, and generated the `:hover` rule that no
+anchor asked for. What the translator inferred without pausing: the selector for each element (from
+the HTML structure), and that "not full-bleed" means `max-width` rather than a hard `width`. What it
+would report: that the exact shade (`#fafafa`), the padding amount, and the hover darkening are
+readings of vague terms (assumptions, not given values), and that any `ROTATE`/`TRANSLATE` needs the
+CSS Transforms module.
 | `UUID` | — | Not Supported |
 | `POINTER` | — | Not Supported |
 | `REFERENCE` | — | Not Supported |
@@ -626,42 +770,30 @@ button {                     /* BUTTON (element selected; structure is HTML) */
 
 ## 5. Worked example — styling the contact form
 
-Continuing the [HTML](html.md) contact form: the visual anchors set the look; structure stays in
-the markup.
-
 ```text
-// styling anchors on the contact form
-PANEL form
-    BACKCOLOUR "#fafafa"
-    PADDING 16
-    WIDTH 480
-    BORDER "1px solid #ddd"
-BUTTON "Send"
-    FORECOLOUR "white"
-    BACKCOLOUR "#0066cc"
-    CURSOR pointer
+Style the contact form's PANEL with a very light grey BACKCOLOUR, roomy PADDING on every
+side, a readable WIDTH that is not full-bleed, and a faint hairline BORDER. Give the "Send"
+BUTTON white FORECOLOUR text on the brand-blue BACKCOLOUR, a clickable CURSOR, and darken it
+a little on hover.
 ```
 ```css
-form {                       /* PANEL */
-  background-color: #fafafa; /* BACKCOLOUR */
-  padding: 16px;             /* PADDING */
-  width: 480px;              /* WIDTH */
-  border: 1px solid #ddd;    /* BORDER */
+form {                          /* PANEL */
+  background-color: #fafafa;    /* "a very light grey" -> resolved shade */
+  padding: 16px;                /* "roomy on every side" -> a comfortable amount */
+  max-width: 480px;             /* "readable, not full-bleed" -> capped, not fixed */
+  border: 1px solid #ddd;       /* "a faint hairline" -> 1px solid */
 }
 
-button {                     /* BUTTON */
-  color: white;              /* FORECOLOUR */
-  background-color: #0066cc; /* BACKCOLOUR */
-  cursor: pointer;           /* CURSOR */
+button {                          /* BUTTON */
+  color: white;                   /* FORECOLOUR white */
+  background-color: var(--brand); /* "the brand blue" -> the design token (§4.3) */
+  cursor: pointer;                /* "clickable" */
+}
+button:hover {                    /* "darken a little on hover" -> generated rule */
+  background-color: #0055aa;
 }
 ```
 
-What the translator inferred without pausing: the selector for each styled element (from the HTML
-structure), `px` units on bare numeric sizes, and the pairing of `FORECOLOUR`/`BACKCOLOUR` to
-`color`/`background-color`. What it would report: unit assumptions (e.g. `PADDING 16` → `16px`), and
-that any `ROTATE`/`TRANSLATE` needs the CSS Transforms module (no CSS 2.1 fallback).
-
----
 
 ## 6. What makes CSS pause (Step 3.3)
 
