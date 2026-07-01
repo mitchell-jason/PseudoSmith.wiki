@@ -2,7 +2,7 @@
 
 > Derived from `references/platforms/csharp.md`, `references/anchors.md`,
 > `references/core-language.md`, `references/security.md`, and `references/header-schema.md`.
-> This page is for humans writing blueprints; it is **not** loaded at translation time. If it
+> This page is for the software engineer writing blueprints; it is **not** loaded at translation time. If it
 > conflicts with those references, the references win.
 
 ---
@@ -231,7 +231,75 @@ Almost every primitive has a native C# type — including `char`, `byte`, `short
 | `CHAR` | `char` | `c: CHAR` → `char c` |
 | `BOOLEAN` | `bool` | `ok: BOOLEAN` → `bool ok` |
 | `DATE` | `DateOnly` | `d: DATE` → `DateOnly d` |
-| `DATETIME` | `DateTimeOffset` | `ts: DATETIME` → `DateTimeOffset ts` |
+| `DATETIME` | `DateTimeOffset` | `ts: DATETIME` → `DateTimeOffset ts` |(`RECORD`, `CURRENCY`, `LOCALIZE`) map to native, version-aware C#.
+
+```text
+/*
+ ============================================================
+ TARGET_LANGUAGE         : C#
+ TARGET_PLATFORM         : linux
+ TARGET_LANGUAGE_VERSION : C# 12 / .NET 8
+ NAMING_CONVENTIONS      : PascalCase
+ ============================================================
+*/
+
+MODULE "Pricing"
+
+    RECORD LineItem { Name: STRING, Quantity: INT, UnitPrice: CURRENCY }
+
+    FUNCTION FormatTotal(items)
+    START
+        Sum Quantity * UnitPrice across all items.
+        Keep the money exact — use decimal, never double.
+        LOCALIZE the total as a currency string for the "en-GB" culture and return it.
+    END
+
+END MODULE
+```
+
+```csharp
+using System.Globalization;
+
+namespace Pricing;
+
+// RECORD -> native record (C# 9+); CURRENCY -> decimal, never double. Value equality is built in.
+public record LineItem(string Name, int Quantity, decimal UnitPrice);
+
+public static class PricingCalculator
+{
+    public static string FormatTotal(IEnumerable<LineItem> items)
+    {
+        // Exact decimal math for money — no floating point.
+        decimal total = items.Sum(i => i.Quantity * i.UnitPrice);
+
+        // LOCALIZE -> CultureInfo currency formatting.
+        return total.ToString("C", CultureInfo.GetCultureInfo("en-GB"));
+    }
+}
+```
+
+What the translator inferred without pausing: the `Sum` over the items, `decimal` for exact money,
+and `CultureInfo` for `LOCALIZE`. What it would report: `RECORD` requires C# 9+ (satisfied by the
+declared C# 12 target).
+
+---
+
+## 6. What makes C# pause (Step 3.3)
+
+- **Target framework/version unclear** when it changes available syntax (`record`, `required`,
+  file-scoped namespaces) or APIs (.NET Framework vs modern .NET).
+- **GUI anchors with no `TARGET_UI_FRAMEWORK`** (one of WinForms/WPF/MAUI/Avalonia), or a
+  **framework that doesn't match `TARGET_PLATFORM`** (WinForms/WPF on Linux/macOS; Avalonia is the
+  Linux choice, MAUI for macOS/Android).
+- **Database intent with no `DATABASE_PROVIDER`**, or a provider that needs a package
+  (`Npgsql`, `Microsoft.Data.Sqlite`…) with no `DATABASE_DRIVER`. No EF/Dapper unless
+  declared.
+- **Security mechanism unspecified or unavailable** — e.g. `bcrypt` (needs a declared package),
+  encryption with no algorithm/key policy, token signing.
+- **A capability needs a NuGet package** that isn't declared and has no BCL equivalent.
+- **Win32 / native interop** requested on a non-Windows target.
+
+---
 | `TIME` | `TimeOnly` | `t: TIME` → `TimeOnly t` |
 | `GUID` | `Guid` (native) | `id: GUID` → `Guid id` |
 | `UUID` | `Guid` (native) | `id: UUID` → `Guid id` |
@@ -300,7 +368,75 @@ public static (string First, string? Last) Split(string full)
 | `CAST` | cast / `Convert` / `TryParse` (guarded) | `CAST(s AS INT)` → `int.Parse(s)` / `int.TryParse(...)` |
 
 Note: C# has no `**` power operator (`EXP` → `Math.Pow`), and `===` has no direct form (identity →
-`ReferenceEquals`; value equality stays `==`).
+`ReferenceEquals`; value equality stays `==`).(`RECORD`, `CURRENCY`, `LOCALIZE`) map to native, version-aware C#.
+
+```text
+/*
+ ============================================================
+ TARGET_LANGUAGE         : C#
+ TARGET_PLATFORM         : linux
+ TARGET_LANGUAGE_VERSION : C# 12 / .NET 8
+ NAMING_CONVENTIONS      : PascalCase
+ ============================================================
+*/
+
+MODULE "Pricing"
+
+    RECORD LineItem { Name: STRING, Quantity: INT, UnitPrice: CURRENCY }
+
+    FUNCTION FormatTotal(items)
+    START
+        Sum Quantity * UnitPrice across all items.
+        Keep the money exact — use decimal, never double.
+        LOCALIZE the total as a currency string for the "en-GB" culture and return it.
+    END
+
+END MODULE
+```
+
+```csharp
+using System.Globalization;
+
+namespace Pricing;
+
+// RECORD -> native record (C# 9+); CURRENCY -> decimal, never double. Value equality is built in.
+public record LineItem(string Name, int Quantity, decimal UnitPrice);
+
+public static class PricingCalculator
+{
+    public static string FormatTotal(IEnumerable<LineItem> items)
+    {
+        // Exact decimal math for money — no floating point.
+        decimal total = items.Sum(i => i.Quantity * i.UnitPrice);
+
+        // LOCALIZE -> CultureInfo currency formatting.
+        return total.ToString("C", CultureInfo.GetCultureInfo("en-GB"));
+    }
+}
+```
+
+What the translator inferred without pausing: the `Sum` over the items, `decimal` for exact money,
+and `CultureInfo` for `LOCALIZE`. What it would report: `RECORD` requires C# 9+ (satisfied by the
+declared C# 12 target).
+
+---
+
+## 6. What makes C# pause (Step 3.3)
+
+- **Target framework/version unclear** when it changes available syntax (`record`, `required`,
+  file-scoped namespaces) or APIs (.NET Framework vs modern .NET).
+- **GUI anchors with no `TARGET_UI_FRAMEWORK`** (one of WinForms/WPF/MAUI/Avalonia), or a
+  **framework that doesn't match `TARGET_PLATFORM`** (WinForms/WPF on Linux/macOS; Avalonia is the
+  Linux choice, MAUI for macOS/Android).
+- **Database intent with no `DATABASE_PROVIDER`**, or a provider that needs a package
+  (`Npgsql`, `Microsoft.Data.Sqlite`…) with no `DATABASE_DRIVER`. No EF/Dapper unless
+  declared.
+- **Security mechanism unspecified or unavailable** — e.g. `bcrypt` (needs a declared package),
+  encryption with no algorithm/key policy, token signing.
+- **A capability needs a NuGet package** that isn't declared and has no BCL equivalent.
+- **Win32 / native interop** requested on a non-Windows target.
+
+---
 
 **Example**
 
@@ -1095,11 +1231,3 @@ declared C# 12 target).
 - **Win32 / native interop** requested on a non-Windows target.
 
 ---
-
-## 7. Source references
-
-- `references/platforms/csharp.md` — normative C# rules (the authority for this page).
-- `references/anchors.md` — anchor definitions and target-mapping rules.
-- `references/core-language.md` — scope fidelity, inference, dependency, database/UI scope.
-- `references/security.md` — `SANITIZE`, `VALIDATE`, security-operation policy.
-- `references/header-schema.md` — header field definitions and defaults.
