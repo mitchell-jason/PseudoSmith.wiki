@@ -1,10 +1,10 @@
 # WPF — UI Framework Wiki (C#)
 
-> Derived from `references/platforms/csharp.md` (GUI section) and `references/anchors.md`
+> Derived from `references/anchors.md`
 > (GUI Anchors). This page is for humans writing blueprints; it is **not** loaded at translation
 > time. If it conflicts with those references, the references win.
 >
-> Companion page: [C# platform wiki](../platforms/csharp.md). See the other C# UI frameworks:
+> Companion page: [C# platform wiki](../platforms/csharp.md). See the other .NET UI frameworks:
 > [WinForms](winforms.md) · [.NET MAUI](maui.md) · [Avalonia](avalonia.md).
 
 ---
