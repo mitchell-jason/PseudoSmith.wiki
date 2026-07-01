@@ -22,8 +22,8 @@ implies — control anchors → WPF control elements, styling anchors → XAML a
 properties (**not** CSS), event anchors → routed-event handlers or MVVM commands.
 
 WPF is a **view layer only**. It does not carry program logic: everything that is not a GUI concern
-— types, flow control, data, files, database, security, services — is realized by the **C# host
-language** that WPF runs on, exactly as the [C# platform page](../platforms/csharp.md) describes. So
+— types, flow control, data, files, database, security, services — is realized by the **.NET host
+language** that WPF runs on. So
 this page splits two responsibilities:
 
 - **WPF = the view.** Windows, panels, controls, styling, and events. This page's §4.9.
