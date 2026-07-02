@@ -1,7 +1,7 @@
 # .NET MAUI — UI Framework Wiki (.NET)
 
-> Derived from `references/anchors.md`
-> (GUI Anchors). This page is for the software engineer writing blueprints; it is **not** loaded at translation
+> Derived from `references/platforms/csharp.md` (GUI section) and `references/anchors.md`
+> (GUI Anchors). This page is for humans writing blueprints; it is **not** loaded at translation
 > time. If it conflicts with those references, the references win.
 >
 > MAUI is a **.NET** framework. Its supported host languages are **C#** (primary) and **F#** — F#
@@ -86,12 +86,12 @@ MAUI adds nothing here — these anchors are realized by the .NET host language 
 
 | Anchor | .NET host | Usage — UAB → MAUI |
 |---|---|---|
-| `MODULE` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
-| `NAMESPACE` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
-| `USES` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
-| `DEPENDS_ON` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
-| `START` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
-| `END` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `MODULE` | .NET host | Not Supported |
+| `NAMESPACE` | .NET host | Not Supported |
+| `USES` | .NET host | Not Supported |
+| `DEPENDS_ON` | .NET host | Not Supported |
+| `START` | .NET host | Not Supported |
+| `END` | .NET host | Not Supported |
 
 ### 4.2 Types & members
 
@@ -521,7 +521,7 @@ MAUI adds nothing here — these anchors are realized by the .NET host language 
 | `SERIALIZE` | .NET host | Not Supported |
 | `DESERIALIZE` | .NET host | Not Supported |
 | `ENV` | .NET host | Not Supported |
-| `TRANSLATE` | .NET host | handled by the .NET host (localization, not GUI move) — see the host-language reference §4.13 |
+| `TRANSLATE` | .NET host | handled by the .NET host (localization, not GUI move) — Not Supported3 |
 | `LOCALIZE` | .NET host | Not Supported |
 
 ### 4.14 Web application & services
@@ -546,9 +546,9 @@ language** (C# or F#) supplies the code comment/variable syntax and any hand-wri
 
 | Anchor | MAUI mapping | Usage — UAB → MAUI |
 |---|---|---|
-| `//` | framework XAML + .NET host | `<!-- … -->` in XAML markup (C# route), plus `//` line comments in host code — host syntax; see the host-language reference §4.15 |
-| `/* */` | framework XAML + .NET host | `<!-- … -->` in XAML markup (C# route), plus `/* */` block comments in host code — host syntax; see the host-language reference §4.15 |
-| `LISTOFVARIABLES` | framework elements + .NET host | named XAML elements (`x:Name`) and resources on the C# route, plus host-language variables — see the host-language reference §4.15 |
+| `//` | framework XAML + .NET host | `<!-- … -->` in XAML markup (C# route), plus `//` line comments in host code — host syntax; Not Supported5 |
+| `/* */` | framework XAML + .NET host | `<!-- … -->` in XAML markup (C# route), plus `/* */` block comments in host code — host syntax; Not Supported5 |
+| `LISTOFVARIABLES` | framework elements + .NET host | named XAML elements (`x:Name`) and resources on the C# route, plus host-language variables — Not Supported5 |
 
 ---
 
@@ -636,15 +636,3 @@ type ContactPage() as this =
   the same way here; see the host-language reference §6.
 
 ---
-
-## 7. Source references
-
-- `references/platforms/csharp.md` — GUI rules (framework/platform authority).
-- `references/anchors.md` — GUI Anchors (containers, controls, styling, events).
-- `references/header-schema.md` — `TARGET_UI_FRAMEWORK`, `TARGET_PLATFORM`, delivery upgrade.
-- [.NET host-language reference](../platforms/csharp.md) — the host owns every non-GUI anchor category
-  (§4.1–4.8, §4.10–4.15), realized in whichever of C# or F# the blueprint names. (VB.NET is not a
-  supported MAUI host.)
-- Sibling .NET UI frameworks — [WinForms](winforms.md), [WPF](wpf.md), [Avalonia](avalonia.md).
-</content>
-</invoke>
