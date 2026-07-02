@@ -1,505 +1,650 @@
-# Structural Anchors
+# .NET MAUI — UI Framework Wiki (.NET)
 
-Anchors define the skeleton of the system. Natural language fills in behavior.
+> Derived from `references/platforms/csharp.md` (GUI section) and `references/anchors.md`
+> (GUI Anchors). This page is for humans writing blueprints; it is **not** loaded at translation
+> time. If it conflicts with those references, the references win.
+>
+> MAUI is a **.NET** framework. Its supported host languages are **C#** (primary) and **F#** — F#
+> builds the UI in code rather than XAML, since it has no `x:Class` partial-class model. **VB.NET is
+> not supported for MAUI** (Microsoft excludes VB from the mobile/MAUI workloads); use WinForms or WPF
+> for a VB.NET desktop app. Examples are shown in **C#** and **F#**.
+>
+> Companion page: the [.NET host-language reference](../platforms/csharp.md) — non-GUI anchors follow
+> the same anchor→.NET mappings in whichever of C# or F# the blueprint names. See the other .NET UI frameworks:
+> [WinForms](winforms.md) · [WPF](wpf.md) · [Avalonia](avalonia.md).
 
-## Anchor Recognition and Natural-Language Binding
+---
 
-UAB is not a strict parser language. It is a structured intent format that combines
-capitalized structural anchors with free-form natural language.
+## 1. Overview — what targeting .NET MAUI means
 
-Canonical anchors are capitalized reserved terms such as `BUTTON`, `CLASS`, `FUNCTION`,
-`DATABASE.QUERY`, `WIDTH`, `HEIGHT`, `FONT`, `WHEN_CLICKED`, and similar entries listed in
-this reference.
+**.NET MAUI** (Multi-platform App UI, `Microsoft.Maui.Controls`) is the **cross-platform** .NET GUI
+framework for **Windows, macOS, Android, and iOS** — the successor to Xamarin.Forms. It is the right
+choice when the blueprint targets **mobile** or **macOS/Android** from a single codebase.
 
-Anchors may appear at the start, middle, or end of a statement. They do not need to be
-line-leading tokens. The translator should interpret the engineer's intent from the full
-statement, nearby block structure, and surrounding natural language.
+Paradigm: **XAML + MVVM** over a single control set that maps to each platform's native widgets. The
+trade-off is that MAUI is **mobile-first**: several desktop-centric anchors (right-click,
+key-press, status bar, tray icon, data grid) have **no native control** and are reported, often
+needing the **.NET MAUI Community Toolkit** or a platform handler. Control anchors → MAUI views,
+styling anchors → view properties / XAML (not CSS), event anchors → events, gesture recognizers, or
+MVVM commands.
 
-A capitalized token that matches a canonical anchor is treated as an anchor by default, unless the surrounding statement structure and natural language make it clear it's being used as prose — in which case interpret it as prose and, if the resolution is non-trivial, record it in Decisions/Inferences.
+MAUI is a **UI framework on a full .NET host language** (C# or F#). Only the **GUI** anchors (§4.9)
+are realized by MAUI itself; every other anchor category is realized by the **.NET host** exactly as
+documented in the [host-language reference](../platforms/csharp.md) — the same mappings in whichever of
+C# or F# the blueprint names. Unlike a
+static-site view technology, MAUI never leaves logic, data, or database anchors unsupported — the host
+language handles them.
 
-Lowercase words that resemble anchors are not automatically structural anchors. They may be
-ordinary natural language and should be interpreted from context.
+A runnable MAUI app upgrades delivery to at least `both` (`references/header-schema.md`).
 
-For example, these two forms express the same UI intent:
+---
+
+## 2. Header fields that matter for MAUI
+
+| Field | Why it matters for MAUI |
+|---|---|
+| `TARGET_UI_FRAMEWORK: MAUI` | Selects this framework (never chosen silently); realizes the GUI anchors. |
+| `TARGET_LANGUAGE` | **C#** (primary) or **F#** (code-first UI). **VB.NET is not supported for MAUI.** The host language owns every non-GUI anchor category. |
+| `TARGET_PLATFORM` | Windows / macOS / Android / iOS (multi-target). A **mobile** target removes many desktop anchors. |
+| `TARGET_LANGUAGE_VERSION` | `.NET 8` default (MAUI requires modern .NET; no .NET Framework). |
+| `NAMING_CONVENTIONS` | `PascalCase` types/members (shared .NET idiom); `x:Name` for XAML views. |
+
+See `references/header-schema.md` for the full schema.
+
+---
+
+## 3. Version sensitivity
+
+MAUI targets **.NET 8 / C# 12** by default and does not run on the legacy .NET Framework. Because it
+is a **cross-platform** framework, the same control set renders on **Android, iOS, macOS
+(Mac Catalyst), and Windows (WinUI)** from one XAML codebase; the platform mix (set by
+`TARGET_PLATFORM`) decides which desktop-only anchors survive. Host-language version gates
+(`record`, `required`, file-scoped namespaces, collection expressions for C#; the equivalent F#
+features) follow the host language — see the host-language reference §3.
+
+| Dimension | MAUI (default) | Note |
+|---|---|---|
+| Runtime | .NET 8 | no .NET Framework; modern .NET only |
+| UI markup | XAML (`Microsoft.Maui.Controls`) | single control set across targets |
+| Targets | Android · iOS · macOS (Catalyst) · Windows (WinUI) | mobile-first; desktop anchors gated by platform |
+| Host language | C# 12 or F# (code-first) | version gates defer to the host-language reference §3 |
+
+---
+
+## 4. Anchor reference — mapping & usage
+
+This section lists **every** anchor in `references/anchors.md`, grouped by category, so the page
+lines up 1:1 with the [host-language reference](../platforms/csharp.md). MAUI's home category is the **GUI**
+anchors (§4.9). Every other category (§4.1–4.8, §4.10–4.15) is realized not by MAUI but by the **.NET
+host language** (C# or F#) — MAUI adds nothing there, so each row points at the matching section of
+the host-language reference. The GUI section uses `| Anchor | MAUI (XAML) | Usage — UAB → MAUI |`;
+the host-language sections use `| Anchor | .NET host | Usage — UAB → MAUI |`.
+
+### 4.1 Organization & dependencies
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `MODULE` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `NAMESPACE` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `USES` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `DEPENDS_ON` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `START` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `END` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+
+### 4.2 Types & members
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `CLASS` | .NET host | Not Supported |
+| `STRUCT` | .NET host | Not Supported |
+| `INTERFACE` | .NET host | Not Supported |
+| `ENUM` | .NET host | Not Supported |
+| `DELEGATE` | .NET host | Not Supported |
+| `RECORD` | .NET host | Not Supported |
+| `GENERIC` | .NET host | Not Supported |
+| `PROCEDURE` | .NET host | Not Supported |
+| `FUNCTION` | .NET host | Not Supported |
+| `PROPERTY` | .NET host | Not Supported |
+| `CONSTRUCTOR` | .NET host | Not Supported |
+| `DESTRUCTOR` | .NET host | Not Supported |
+| `EXTENDS` | .NET host | Not Supported |
+| `IMPLEMENTS` | .NET host | Not Supported |
+| `PUBLIC` | .NET host | Not Supported |
+| `PRIVATE` | .NET host | Not Supported |
+| `PROTECTED` | .NET host | Not Supported |
+| `INTERNAL` | .NET host | Not Supported |
+
+### 4.3 Modifiers, constants & metadata
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `CONSTANT` | .NET host | Not Supported |
+| `READONLY` | .NET host | Not Supported |
+| `STATIC` | .NET host | Not Supported |
+| `ABSTRACT` | .NET host | Not Supported |
+| `ATTRIBUTE` | .NET host | Not Supported |
+| `ANNOTATION` | .NET host | Not Supported |
+| `DECORATOR` | .NET host | Not Supported |
+
+### 4.4 Data types
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `INT` | .NET host | Not Supported |
+| `SHORT` | .NET host | Not Supported |
+| `LONG` | .NET host | Not Supported |
+| `UNSIGNED` | .NET host | Not Supported |
+| `BYTE` | .NET host | Not Supported |
+| `FLOAT` | .NET host | Not Supported |
+| `DOUBLE` | .NET host | Not Supported |
+| `DECIMAL` | .NET host | Not Supported |
+| `CURRENCY` | .NET host | Not Supported |
+| `STRING` | .NET host | Not Supported |
+| `CHAR` | .NET host | Not Supported |
+| `BOOLEAN` | .NET host | Not Supported |
+| `DATE` | .NET host | Not Supported |
+| `DATETIME` | .NET host | Not Supported |
+| `TIME` | .NET host | Not Supported |
+| `GUID` | .NET host | Not Supported |
+| `UUID` | .NET host | Not Supported |
+| `POINTER` | .NET host | Not Supported |
+| `REFERENCE` | .NET host | Not Supported |
+| `REF` | .NET host | Not Supported |
+| `ARRAY` | .NET host | Not Supported |
+| `LIST` | .NET host | Not Supported |
+| `COLLECTION` | .NET host | Not Supported |
+| `DICTIONARY` | .NET host | Not Supported |
+| `TUPLE` | .NET host | Not Supported |
+| `NULLABLE` | .NET host | Not Supported |
+| `TRUE` | .NET host | Not Supported |
+| `FALSE` | .NET host | Not Supported |
+| `NULL` | .NET host | Not Supported |
+| `NIL` | .NET host | Not Supported |
+
+### 4.5 Operators
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `=` | .NET host | Not Supported |
+| `ASSIGN` | .NET host | Not Supported |
+| `==` | .NET host | Not Supported |
+| `===` | .NET host | Not Supported |
+| `!=` | .NET host | Not Supported |
+| `AND` | .NET host | Not Supported |
+| `OR` | .NET host | Not Supported |
+| `XOR` | .NET host | Not Supported |
+| `NOT` | .NET host | Not Supported |
+| `SHIFTLEFT` | .NET host | Not Supported |
+| `SHIFTRIGHT` | .NET host | Not Supported |
+| `MOD` | .NET host | Not Supported |
+| `EXP` | .NET host | Not Supported |
+| `CAST` | .NET host | Not Supported |
+
+### 4.6 Flow control
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `IF` | .NET host | Not Supported |
+| `ELSEIF` | .NET host | Not Supported |
+| `ELSE` | .NET host | Not Supported |
+| `ENDIF` | .NET host | Not Supported |
+| `SWITCH` | .NET host | Not Supported |
+| `CASE` | .NET host | Not Supported |
+| `DEFAULT` | .NET host | Not Supported |
+| `ENDCASE` | .NET host | Not Supported |
+| `MATCH` | .NET host | Not Supported |
+| `PATTERN` | .NET host | Not Supported |
+| `FOR` | .NET host | Not Supported |
+| `ENDFOR` | .NET host | Not Supported |
+| `WHILE` | .NET host | Not Supported |
+| `DO` | .NET host | Not Supported |
+| `REPEAT` | .NET host | Not Supported |
+| `UNTIL` | .NET host | Not Supported |
+| `BREAK` | .NET host | Not Supported |
+| `CONTINUE` | .NET host | Not Supported |
+| `RETURN` | .NET host | Not Supported |
+| `EXIT` | .NET host | Not Supported |
+| `CALL` | .NET host | Not Supported |
+| `YIELD` | .NET host | Not Supported |
+| `USING` | .NET host | Not Supported |
+| `TRY` | .NET host | Not Supported |
+| `CATCH` | .NET host | Not Supported |
+| `FINALLY` | .NET host | Not Supported |
+| `THROW` | .NET host | Not Supported |
+
+### 4.7 Memory & concurrency
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `NEW` | .NET host | Not Supported |
+| `DELETE` | .NET host | Not Supported |
+| `FREE` | .NET host | Not Supported |
+| `ALLOCATE` | .NET host | Not Supported |
+| `REALLOC` | .NET host | Not Supported |
+| `SIZEOF` | .NET host | Not Supported |
+| `STACK` | .NET host | Not Supported |
+| `HEAP` | .NET host | Not Supported |
+| `GARBAGECOLLECTION` | .NET host | Not Supported |
+| `THREAD` | .NET host | Not Supported |
+| `THREADPOOL` | .NET host | Not Supported |
+| `MUTEX` | .NET host | Not Supported |
+| `SEMAPHORE` | .NET host | Not Supported |
+| `BARRIER` | .NET host | Not Supported |
+| `LOCK` | .NET host | Not Supported |
+| `UNLOCK` | .NET host | Not Supported |
+| `JOIN` | .NET host | Not Supported |
+| `SLEEP` | .NET host | Not Supported |
+| `WAIT` | .NET host | Not Supported |
+| `NOTIFY` | .NET host | Not Supported |
+| `ASYNC` | .NET host | Not Supported |
+| `AWAIT` | .NET host | Not Supported |
+| `COROUTINE` | .NET host | Not Supported |
+| `TIMER` | .NET host | Not Supported |
+| `STOP_TIMER` | .NET host | Not Supported |
+| `CRON` | .NET host | Not Supported |
+
+### 4.8 Collections, math, caching
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `MAP` | .NET host | handled by the .NET host (transform / LINQ `Select`) — see the host-language reference §4.8. *The GUI control `MAP` is in §4.9.* |
+| `FILTER` | .NET host | Not Supported |
+| `SORT` | .NET host | Not Supported |
+| `FIND` | .NET host | Not Supported |
+| `GROUP` | .NET host | Not Supported |
+| `UNIQUE` | .NET host | Not Supported |
+| `LINQ` | .NET host | Not Supported |
+| `MATH` | .NET host | Not Supported |
+| `RANDOM` | .NET host | Not Supported |
+| `CACHE` | .NET host | Not Supported |
+
+### 4.9 GUI → MAUI
+
+This is MAUI's **home** category — the only anchors MAUI itself realizes. Control anchors become
+`Microsoft.Maui.Controls` views, styling anchors become view properties / XAML (not CSS), and event
+anchors become `Clicked`/`*Changed` handlers, gesture recognizers, or MVVM `ICommand` bindings.
+Nested anchors become child views / `layout.Children.Add(...)`; explicit `PARENT` overrides nesting.
+Anchors marked *reported* have no native MAUI view and need a declared package (e.g. the **.NET MAUI
+Community Toolkit**) or a per-platform handler — MAUI is mobile-first, so several desktop anchors fall
+here. `…` marks an elided body.
+
+**Containers**
+
+| Anchor | MAUI (XAML) | Usage — UAB → MAUI |
+|---|---|---|
+| `WINDOW` | `Window` / `ContentPage` | `WINDOW "Contact"` → `<ContentPage Title="Contact">…` |
+| `DIALOG` | `DisplayAlert` / modal `ContentPage` | `DIALOG "Confirm"` → `await DisplayAlert("Confirm", …)` / `Navigation.PushModalAsync(page)` |
+| `PANEL` | `VerticalStackLayout` / `Grid` / `FlexLayout` | `PANEL laid out in a vertical stack` → `<VerticalStackLayout>…</VerticalStackLayout>` |
+| `TAB` | Shell `Tab` / `TabbedPage` page | `TAB "Details"` → `<Tab Title="Details">…</Tab>` |
+| `TABCONTROL` | `TabbedPage` | `TABCONTROL` → `<TabbedPage>…</TabbedPage>` |
+| `SPLITTER` | no native splitter → `Grid` columns + `GridSplitter` (Community Toolkit, *reported*) | `SPLITTER` → *reported*; approximate with a `Grid` layout |
+| `GROUPBOX` | `Frame` / `Border` + header `Label` | `GROUPBOX "Options"` → `<Border><VerticalStackLayout>…</Border>` |
+| `SCROLLAREA` | `ScrollView` | `SCROLLAREA` → `<ScrollView>…</ScrollView>` |
+
+**Controls**
+
+| Anchor | MAUI (XAML) | Usage — UAB → MAUI |
+|---|---|---|
+| `BUTTON` | `Button` | `BUTTON "Save" with bold font` → `<Button Text="Save" FontAttributes="Bold"/>` |
+| `SWITCH` | `Switch` (native) | `SWITCH that starts on` → `<Switch IsToggled="True"/>` |
+| `TOGGLE` | `Switch` (native) | `TOGGLE active` → `<Switch IsToggled="True"/>` |
+| `LABEL` | `Label` | `LABEL "Name"` → `<Label Text="Name"/>` |
+| `TEXTBOX` | `Entry` | `TEXTBOX name` → `<Entry x:Name="Name"/>` |
+| `INPUT` | `Entry` | `INPUT name WIDTH 240` → `<Entry x:Name="Name" WidthRequest="240"/>` |
+| `TEXTAREA` | `Editor` (multi-line) | `TEXTAREA notes that grows with content` → `<Editor AutoSize="TextChanges"/>` |
+| `DROPDOWN` | `Picker` | `DROPDOWN country` → `<Picker Title="Country"/>` |
+| `COMBOBOX` | `Picker` | `COMBOBOX country` → `<Picker Title="Country"/>` |
+| `LISTBOX` | `CollectionView` (or `ListView`) | `LISTBOX rows` → `<CollectionView ItemsSource="{Binding Rows}"/>` |
+| `LISTVIEW` | `CollectionView` (or `ListView`) | `LISTVIEW rows` → `<CollectionView ItemsSource="{Binding Rows}"/>` |
+| `CHECKBOX` | `CheckBox` + paired `Label` | `CHECKBOX subscribe "Email me updates"` → `<CheckBox/>` + `<Label Text="Email me updates"/>` |
+| `RADIOGROUP` | `RadioButton`s sharing `GroupName` | `RADIOGROUP size` → `<RadioButton GroupName="size"/>` |
+| `SLIDER` | `Slider` | `SLIDER volume from 0 to 100` → `<Slider Minimum="0" Maximum="100"/>` |
+| `SPINNER` | `Stepper` (or `Entry Keyboard="Numeric"`) | `SPINNER qty` → `<Stepper/>` |
+| `NUMERIC` | `Stepper` (or `Entry Keyboard="Numeric"`) | `NUMERIC qty` → `<Stepper/>` |
+| `DATEPICKER` | `DatePicker` | `DATEPICKER dob` → `<DatePicker/>` |
+| `TABLE` | no native grid → `CollectionView` or `DataGrid` (Community Toolkit, *reported*) | `TABLE rows` → *reported*; use `CollectionView` / `DataGrid` package |
+| `DATAGRID` | no native grid → `CollectionView` or `DataGrid` (Community Toolkit, *reported*) | `DATAGRID rows` → *reported*; use `CollectionView` / `DataGrid` package |
+| `TREE` | no native tree → nested `CollectionView` (*reported*) | `TREE` → *reported* |
+| `TREEVIEW` | no native tree → nested `CollectionView` (*reported*) | `TREEVIEW` → *reported* |
+| `IMAGE` | `Image` | `IMAGE logo` → `<Image Source="logo.png"/>` |
+| `PICTURE` | `Image` | `PICTURE logo` → `<Image Source="logo.png"/>` |
+| `PROGRESSBAR` | `ProgressBar` | `PROGRESSBAR at half` → `<ProgressBar Progress="0.5"/>` |
+| `RICHTEXT` | `Label` `FormattedText` (limited; editing *reported*) | `RICHTEXT body` → formatted `Label`; rich editing *reported* |
+| `VIDEOPLAYER` | `MediaElement` (Community Toolkit, *reported*) | `VIDEOPLAYER` → *reported*; needs `CommunityToolkit.Maui.MediaElement` |
+| `SOUNDPLAYER` | `MediaElement` (Community Toolkit, *reported*) | `SOUNDPLAYER` → *reported*; needs `CommunityToolkit.Maui.MediaElement` |
+| `MAP` | `Microsoft.Maui.Controls.Maps.Map` (declared package) | `MAP centered on the office` → `<maps:Map/>` (needs Maps package). *The collection `MAP` is in §4.8.* |
+| `CANVAS` | `GraphicsView` (`IDrawable`) | `CANVAS` → `<GraphicsView Drawable="{StaticResource …}"/>` |
+| `WEBBROWSER` | `WebView` | `WEBBROWSER showing the docs URL` → `<WebView Source="https://…"/>` |
+| `TOOLTIP` | `ToolTipProperties.SetText` (desktop) | `TOOLTIP "help"` → `ToolTipProperties.SetText(ctrl, "help")` |
+| `MENU` | `MenuBarItem` (desktop) | `MENU "File"` → `<MenuBarItem Text="File"/>` |
+| `MENUBAR` | `MenuBarItem` (desktop) | `MENUBAR` → `<MenuBarItem Text="File"/>` |
+| `MENUITEM` | `MenuFlyoutItem` / `MenuBarItem` child | `MENUITEM "Open"` → `<MenuFlyoutItem Text="Open"/>` |
+| `CONTEXTMENU` | `MenuFlyout` | `CONTEXTMENU` → `<FlyoutBase.ContextFlyout><MenuFlyout/>…` |
+| `TOOLBAR` | `ToolbarItem` (page toolbar) | `TOOLBAR` → `<ContentPage.ToolbarItems>…` |
+| `STATUSBAR` | no native bar → custom bottom layout (*reported*) | `STATUSBAR` → *reported*; build a bottom `Grid` row |
+| `TRAYICON` | no native control (mobile) → desktop platform handler (*reported*) | `TRAYICON` → *reported* |
+
+*Nesting defines parent/child; explicit `PARENT` overrides it. Leaf controls should not contain
+children — the translator moves them to the nearest valid parent and reports it.*
+
+**Styling**
+
+MAUI styling is **view properties / XAML** (not CSS); reusable rules go in
+`Style` / `ResourceDictionary`. Transform anchors (`ROTATE` → `Rotation`, `TRANSLATE` →
+`TranslationX,Y`) and layering (`BRINGTOFRONT`/`SENDTOBACK` → `ZIndex`) are MAUI view properties too.
+
+| Anchor | MAUI (XAML) | Usage — UAB → MAUI |
+|---|---|---|
+| `COLOUR` | `TextColor` | `COLOUR red` → `TextColor="Red"` |
+| `FORECOLOUR` | `TextColor` | `FORECOLOUR red` → `TextColor="Red"` |
+| `BACKCOLOUR` | `BackgroundColor` | `BACKCOLOUR a light grey` → `BackgroundColor="#FAFAFA"` |
+| `BACKIMAGE` | `Background` `ImageBrush` (or `Image` behind content) | `BACKIMAGE "hero.png"` → `<Border.Background><ImageBrush Source="hero.png"/></Border.Background>` |
+| `FONT` | `FontFamily` / `FontSize` / `FontAttributes` | `FONT bold 12` → `FontSize="12" FontAttributes="Bold"` |
+| `ALIGN` | `HorizontalTextAlignment` / `HorizontalOptions` | `ALIGN center` → `HorizontalTextAlignment="Center"` |
+| `BORDER` | `Border` view (`Stroke` / `StrokeThickness`) | `BORDER a thin grey line` → `<Border Stroke="Gray" StrokeThickness="1">…</Border>` |
+| `PADDING` | `Padding` | `PADDING 8` → `Padding="8"` |
+| `MARGIN` | `Margin` | `MARGIN 4` → `Margin="4"` |
+| `WIDTH` | `WidthRequest` | `WIDTH 240` → `WidthRequest="240"` |
+| `HEIGHT` | `HeightRequest` | `HEIGHT 80` → `HeightRequest="80"` |
+| `VISIBILITY` | `IsVisible` (remove) / opacity for hide-but-reserve | `VISIBILITY hidden` → `IsVisible="False"` |
+| `DIRECTION` | `FlowDirection` (LTR/RTL) | `DIRECTION right-to-left` → `FlowDirection="RightToLeft"` |
+| `CURSOR` | pointer cursor via handler (desktop; *reported* on mobile) | `CURSOR hand` → platform cursor handler (*reported* on touch) |
+| `PARENT` | layout nesting / `Children.Add` | `PARENT panel` → child of the named layout |
+| `ROTATE` | `Rotation` | `ROTATE 45 degrees` → `Rotation="45"` |
+| `MOVE` | `TranslationX` / `TranslationY` (GUI move, **not** localization) | `TRANSLATE right by 10` → `TranslationX="10"` |
+| `BRINGTOFRONT` | high `ZIndex` | `BRINGTOFRONT` → `ZIndex="99"` |
+| `SENDTOBACK` | low `ZIndex` | `SENDTOBACK` → `ZIndex="0"` |
+
+**Events**
+
+Touch-first: several pointer/keyboard anchors are **desktop-only** or need gesture recognizers.
+Handlers wire in code-behind (`control.Event += …`) or bind to an MVVM `ICommand`.
+
+| Anchor | MAUI (XAML) | Usage — UAB → MAUI |
+|---|---|---|
+| `WHEN_CLICKED` | `Clicked` (or `Command`) | `BUTTON "Save" WHEN_CLICKED CALL Submit(name)` → `save.Clicked += (s,e) => Submit(name)` / `Command="{Binding SaveCommand}"` |
+| `LEFTCLICK` | `Clicked` (or `Command`) | `LEFTCLICK Save` → `save.Clicked += …` |
+| `RIGHTCLICK` | desktop only → secondary `TapGestureRecognizer` (*reported* on mobile) | `RIGHTCLICK` → *reported* on touch platforms |
+| `DOUBLECLICK` | `TapGestureRecognizer { NumberOfTapsRequired = 2 }` | `DOUBLECLICK` → double-tap recognizer |
+| `MOUSEMOVE` | `PointerGestureRecognizer` `PointerMoved` (desktop) | `MOUSEMOVE` → `PointerMoved` |
+| `MOUSEENTER` | `PointerGestureRecognizer` `PointerEntered` (desktop) | `MOUSEENTER` → `PointerEntered` |
+| `MOUSEEXIT` | `PointerGestureRecognizer` `PointerExited` (desktop) | `MOUSEEXIT` → `PointerExited` |
+| `KEYPRESS` | no cross-platform key event → `Entry.Completed` / platform handler (*reported*) | `KEYPRESS` → *reported* on mobile |
+| `WHENSCROLL` | `Scrolled` | `WHENSCROLL` → `scroll.Scrolled += …` |
+| `WHENRESIZE` | `SizeChanged` | `WHENRESIZE` → `page.SizeChanged += …` |
+| `WHENDRAG` | `DragGestureRecognizer` | `WHENDRAG` → drag recognizer |
+| `WHENDROP` | `DropGestureRecognizer` | `WHENDROP` → drop recognizer |
+| `WHENLOADED` | `Loaded` / page `Appearing` | `WHENLOADED` → `page.Appearing += …` |
+| `WHENCLOSED` | page `Disappearing` | `WHENCLOSED` → `page.Disappearing += …` |
+| `WHENCHANGED` | `TextChanged` / `*Changed` | `WHENCHANGED` → `entry.TextChanged += …` |
+| `WHENSELECTED` | `SelectedIndexChanged` / `SelectionChanged` | `WHENSELECTED` → `picker.SelectedIndexChanged += …` |
+| `RAISE` | invoke `event` / execute command | `RAISE Saved` → `Saved?.Invoke(this, EventArgs.Empty);` |
+| `EVENT` | `public event` / MVVM command | `EVENT Saved` → `public event EventHandler? Saved;` |
+
+**Example** — anchors scaffold the structure and guardrails; the natural language supplies the
+specifics. The `INPUT`/`BUTTON`/`WHEN_CLICKED` anchors fix *what* the views are; the prose fixes the
+width, the font, and the handler.
 
 ```text
-BUTTON
-START
-WIDTH: 120px
-HEIGHT: 10px
-with the caption of "Hello World" with bold FONT in black
+WINDOW "Contact"
+    PANEL laid out in a vertical stack
+        LABEL "Name"
+        INPUT name WIDTH 240
+        DROPDOWN country listing the shipping regions
+        BUTTON "Save" with bold font WHEN_CLICKED CALL Submit(name, country)
 END
 ```
-
+```xml
+<!-- ContactPage.xaml -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App.ContactPage" Title="Contact">    <!-- WINDOW → ContentPage -->
+    <VerticalStackLayout Padding="12" Spacing="8">          <!-- PANEL → VerticalStackLayout -->
+        <Label Text="Name"/>                                <!-- LABEL → Label -->
+        <Entry x:Name="Name" WidthRequest="240"/>           <!-- INPUT → Entry + WidthRequest -->
+        <Picker x:Name="Country" Title="Country"/>          <!-- DROPDOWN → Picker -->
+        <Button Text="Save" FontAttributes="Bold"           <!-- BUTTON + bold font -->
+                Clicked="OnSave"/>                          <!-- WHEN_CLICKED → Clicked handler -->
+    </VerticalStackLayout>
+</ContentPage>
 ```
-Create a BUTTON with a Width of 120 px and Height of 10px with bold black font and the words
-"Hello World"
+
+This is the C# route (XAML + `x:Class` code-behind for `OnSave`). F# has no XAML `x:Class` model, so
+it builds the same views **code-first** and wires `save.Clicked.Add(fun _ -> …)` — see §5 for the full
+F# page. **VB.NET is not a supported MAUI host.**
+
+### 4.10 Files, directories & network
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `FILE` | .NET host | Not Supported |
+| `OPEN` | .NET host | Not Supported |
+| `CLOSE` | .NET host | Not Supported |
+| `READ` | .NET host | Not Supported |
+| `WRITE` | .NET host | Not Supported |
+| `EOF` | .NET host | Not Supported |
+| `PRINT` | .NET host | Not Supported |
+| `FILE.EXISTS` | .NET host | Not Supported |
+| `FILE.COPY` | .NET host | Not Supported |
+| `FILE.MOVE` | .NET host | Not Supported |
+| `FILE.DELETE` | .NET host | Not Supported |
+| `DIRECTORY.CREATE` | .NET host | Not Supported |
+| `DIRECTORY.DELETE` | .NET host | Not Supported |
+| `DIRECTORY.LIST` | .NET host | Not Supported |
+| `NETWORK.REQUEST` | .NET host | Not Supported |
+| `NETWORK.RESPONSE` | .NET host | Not Supported |
+| `NETWORK.HEADERS` | .NET host | Not Supported |
+| `SOCKET.CONNECT` | .NET host | Not Supported |
+| `SOCKET.SEND` | .NET host | Not Supported |
+| `SOCKET.RECEIVE` | .NET host | Not Supported |
+| `SOCKET.CLOSE` | .NET host | Not Supported |
+| `PING` | .NET host | Not Supported |
+| `URL` | .NET host | Not Supported |
+| `CURL` | .NET host | Not Supported |
+
+### 4.11 Database
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `DATABASE.CONNECT` | .NET host | Not Supported |
+| `DATABASE.DISCONNECT` | .NET host | Not Supported |
+| `DATABASE.QUERY` | .NET host | Not Supported |
+| `DATABASE.INSERT` | .NET host | Not Supported |
+| `DATABASE.UPDATE` | .NET host | Not Supported |
+| `DATABASE.DELETE` | .NET host | Not Supported |
+| `DATABASE.BEGIN` | .NET host | Not Supported |
+| `DATABASE.COMMIT` | .NET host | Not Supported |
+| `DATABASE.ROLLBACK` | .NET host | Not Supported |
+| `DATABASE.CREATE` | .NET host | Not Supported |
+| `DATABASE.DROP` | .NET host | Not Supported |
+| `DATABASE.TABLE.CREATE` | .NET host | Not Supported |
+| `DATABASE.TABLE.DROP` | .NET host | Not Supported |
+| `DATABASE.TABLE.KEY` | .NET host | Not Supported |
+| `DATABASE.TABLE.FOREIGNKEY` | .NET host | Not Supported |
+| `DATABASE.TABLE.UNIQUE` | .NET host | Not Supported |
+| `DATABASE.TABLE.CHECK` | .NET host | Not Supported |
+| `DATABASE.TABLE.DEFAULT` | .NET host | Not Supported |
+| `DATABASE.TABLE.INDEX` | .NET host | Not Supported |
+| `DATABASE.VIEW.CREATE` | .NET host | Not Supported |
+| `DATABASE.VIEW.DROP` | .NET host | Not Supported |
+| `DATABASE.STOREDPROCEDURE` | .NET host | Not Supported |
+
+### 4.12 Security & data operations
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `SANITIZE` | .NET host | Not Supported |
+| `ASSUME_SANITIZED` | .NET host | Not Supported |
+| `VALIDATE` | .NET host | Not Supported |
+| `ASSUME_VALIDATED` | .NET host | Not Supported |
+| `HASH` | .NET host | Not Supported |
+| `ENCRYPT` | .NET host | Not Supported |
+| `DECRYPT` | .NET host | Not Supported |
+| `SIGN` | .NET host | Not Supported |
+| `VERIFY` | .NET host | Not Supported |
+| `TOKEN` | .NET host | Not Supported |
+| `SECRET` | .NET host | Not Supported |
+| `PRECONDITIONS` | .NET host | Not Supported |
+| `POSTCONDITIONS` | .NET host | Not Supported |
+| `INVARIANTS` | .NET host | Not Supported |
+
+### 4.13 Diagnostics, serialization, environment & localization
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `LOG` | .NET host | Not Supported |
+| `ERRORHANDLER` | .NET host | Not Supported |
+| `SERIALIZE` | .NET host | Not Supported |
+| `DESERIALIZE` | .NET host | Not Supported |
+| `ENV` | .NET host | Not Supported |
+| `TRANSLATE` | .NET host | handled by the .NET host (localization, not GUI move) — see the host-language reference §4.13 |
+| `LOCALIZE` | .NET host | Not Supported |
+
+### 4.14 Web application & services
+
+MAUI adds nothing here — these anchors are realized by the .NET host language (C# or F#).
+
+| Anchor | .NET host | Usage — UAB → MAUI |
+|---|---|---|
+| `ENDPOINT` | .NET host | Not Supported |
+| `ROUTE` | .NET host | Not Supported |
+| `MIDDLEWARE` | .NET host | Not Supported |
+| `RPC` | .NET host | Not Supported |
+| `EMAIL` | .NET host | Not Supported |
+| `SESSION` | .NET host | Not Supported |
+
+### 4.15 Metadata & comments
+
+These are **both** framework and host-language concerns. On the C# route the XAML markup carries its
+own comments (`<!-- … -->`) and names/holds elements through `x:Name` and resources; on the F# route
+the page is built code-first with no XAML, so everything is host code. Either way the **.NET host
+language** (C# or F#) supplies the code comment/variable syntax and any hand-written declarations.
+
+| Anchor | MAUI mapping | Usage — UAB → MAUI |
+|---|---|---|
+| `//` | framework XAML + .NET host | `<!-- … -->` in XAML markup (C# route), plus `//` line comments in host code — host syntax; see the host-language reference §4.15 |
+| `/* */` | framework XAML + .NET host | `<!-- … -->` in XAML markup (C# route), plus `/* */` block comments in host code — host syntax; see the host-language reference §4.15 |
+| `LISTOFVARIABLES` | framework elements + .NET host | named XAML elements (`x:Name`) and resources on the C# route, plus host-language variables — see the host-language reference §4.15 |
+
+---
+
+## 5. Worked example — the "Contact" page
+
+The same blueprint is rendered for all four .NET frameworks so they can be compared; here MAUI builds
+a `ContentPage`. C# uses the XAML + `x:Class` code-behind model; F# builds the page code-first (no
+XAML). **VB.NET is not supported for MAUI**, so no VB.NET variant is shown.
+
+```text
+Build a WINDOW titled "Contact" holding a PANEL laid out as a vertical stack. In it place a
+"Name" LABEL and its INPUT (240 wide), a country DROPDOWN listing the shipping regions, a
+subscribe CHECKBOX reading "Email me updates" and starting unchecked, and a "Save" BUTTON in
+bold that WHEN_CLICKED calls Submit with the name, country and subscribe values.
+```
+```xml
+<!-- ContactPage.xaml -->
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="App.ContactPage" Title="Contact">
+    <VerticalStackLayout Padding="12" Spacing="8">
+        <Label Text="Name"/>
+        <Entry x:Name="Name" WidthRequest="240"/>
+        <Picker x:Name="Country" Title="Country"/>
+        <HorizontalStackLayout>
+            <CheckBox x:Name="Subscribe" IsChecked="False"/>
+            <Label Text="Email me updates" VerticalOptions="Center"/>
+        </HorizontalStackLayout>
+        <Button Text="Save" FontAttributes="Bold" Clicked="OnSave"/>
+    </VerticalStackLayout>
+</ContentPage>
+```
+```csharp
+// ContactPage.xaml.cs
+public partial class ContactPage : ContentPage
+{
+    public ContactPage() => InitializeComponent();
+
+    private void OnSave(object? sender, EventArgs e) =>
+        Submit(Name.Text, Country.SelectedItem?.ToString() ?? "", Subscribe.IsChecked);
+
+    private void Submit(string name, string country, bool subscribe) { /* … */ }
+}
 ```
 
-In both cases, the translator should generate a button with width 120px, height 10px,
-caption/text "Hello World", bold font styling, and black foreground text, assuming the
-selected UI framework supports those properties.
-
-Anchor recognition does not apply inside quoted strings unless the surrounding statement
-clearly treats the quoted value as pseudo-code. For example, `"BUTTON"` as a caption should
-not create a button by itself.
-
-This prevents mistakes like:
-
-LABEL with the text "Click the BUTTON to continue"
-
-The word BUTTON inside the label text should remain text, not become a new control.
-
-The translator should prefer semantic interpretation over rigid token placement. If a
-capitalized anchor appears in natural language, bind it to the nearest relevant subject,
-block, control, function, module, or operation.
-
-If two or more interpretations are plausible and the choice materially affects architecture,
-public interfaces, persistence, security behavior, dependencies, platform compatibility, or
-UI framework behavior, trigger the material ambiguity checkpoint. Otherwise, use the most
-reasonable interpretation and record non-trivial inferences in the Implementation Report.
-
-## Organization and Dependencies
-
-| Category | Anchors |
-|---|---|
-| Organization | `MODULE`, `NAMESPACE`, `USES`, `DEPENDS_ON` |
-| Blocks | `START`, `END` |
-
-Rules:
-
-- `MODULE` defines a compilation unit or logical module.
-- `NAMESPACE` defines a language-level namespace/package. It does not automatically define
-  physical directories unless the blueprint or target language requires that.
-- `USES` declares a dependency. Standard library use does not need `USES`; third-party use does.
-- `DEPENDS_ON` declares an explicit injected dependency or service relationship. Generate
-  constructor injection, parameters, fields, or interface references appropriate to the target
-  language and blueprint style.
-  
-The translator recognizes paired block delimiters in any of these equivalent forms: <ANCHOR> START … END, <ANCHOR> … END, <ANCHOR> … <ANCHOR>END, and CONTROL <Type> … CONTROLEND. The opening START is optional and does not change block semantics. Closers (END, <ANCHOR>END, CONTROLEND) are matched to the nearest unclosed opener by nesting; typed closers take precedence when present, and a bare END resolves to the innermost open block. If nesting is malformed such that a closer cannot be unambiguously matched and the resolution materially affects structure, trigger Step 3.3.
-
-### Visibility of Declared Dependencies
-
-`USES` carries a visibility that controls whether Step 3.2 attempts public-registry
-verification. Visibility is declared by a leading modifier:
-
-  USES <pkg>                     -- PUBLIC (default). MUST be resolvable on a public
-                                   registry per Step 3.2, or Step 3.3 fires.
-  USES PUBLIC <pkg>              -- PUBLIC (explicit). Same as default form.
-  USES PRIVATE <pkg>             -- PRIVATE. Not verified against any public registry.
-                                   The engineer asserts the dependency is internal,
-                                   vendored, proprietary, on a private feed, or otherwise
-                                   not present on a public registry.
-
-#### Behavior matrix
-                                   
-| Form | Public registry lookup | On failure to verify |
-| --- | --- | --- |
-| `USES Foo.Bar` | Required | Step 3.3 fires; engineer decides |
-| `USES PUBLIC Foo.Bar` | Required | Step 3.3 fires; engineer decides |
-| `USES PRIVATE Foo.Bar` | Not attempted | Logged as engineer-owned trust declaration; no pause |
-                                   
-## Types and Members
-
-| Category | Anchors |
-|---|---|
-| Types | `CLASS`, `STRUCT`, `ENUM`, `INTERFACE`, `DELEGATE`, `RECORD` |
-| Members | `PROCEDURE`, `FUNCTION`, `PROPERTY`, `CONSTRUCTOR`, `DESTRUCTOR` |
-| Relationships | `EXTENDS`, `IMPLEMENTS` |
-| Generics | `GENERIC` |
-| Visibility | `PUBLIC`, `PRIVATE`, `PROTECTED`, `INTERNAL` |
-
-Rules:
-
-- Omitted visibility defaults to `PUBLIC`.
-- `INTERFACE` generates a pure abstract contract in the target language.
-- `DELEGATE` generates a type-safe function signature or callable type.
-- `PROPERTY` generates getters/setters according to the blueprint.
-- `GENERIC` marks a type or member parameterized over one or more type parameters. Map to the
-  target's generics idiom (`<T>`, `[T]`, templates) and apply any declared constraints. Where the
-  target lacks generics, fall back to the nearest idiom (dynamic typing, `Object`/`any`, or
-  duck typing) and report the erasure.
-- `RECORD` declares an immutable data-carrier type with value equality. Map to the target idiom
-  (C# `record`, Java `record`, Kotlin `data class`, Scala case class, Python `@dataclass(frozen=True)`);
-  where none exists, fall back to a class/struct with immutable fields plus value equality and report it.
-
-## Modifiers, Constants, and Metadata
-
-| Category | Anchors |
-|---|---|
-| Constants | `CONSTANT`, `READONLY` |
-| Modifiers | `STATIC`, `ABSTRACT` |
-| Decoration | `ATTRIBUTE`, `ANNOTATION`, `DECORATOR` |
-
-Rules:
-
-- `CONSTANT` declares a compile-time/immutable named value (`const`, `final` static, `#define`,
-  `readonly static`, etc.). Use the target's idiomatic constant form.
-- `READONLY` marks a member assignable once (at declaration or in the constructor) and immutable
-  thereafter. Map to `readonly`, `val`, `let`, `final` field, or a getter-only property when the
-  target lacks a native modifier; record the fallback.
-- `STATIC` binds a member to the type rather than an instance. Map to the target's static/class
-  member idiom.
-- `ABSTRACT` marks a type or member that declares but does not implement. Generate an abstract
-  class/method, or the nearest idiom (e.g. a protocol/trait with a required member) and report the
-  mapping when the target has no direct `abstract`.
-- `ATTRIBUTE`, `ANNOTATION`, and `DECORATOR` are equivalent anchors for declarative metadata
-  attached to a declaration. Map to the target idiom: C#/PHP attributes `[Attr]` / `#[Attr]`,
-  Java/Kotlin annotations `@Ann`, Python/JS/TS decorators `@dec`, Rust attributes `#[attr]`. If the
-  target has no metadata facility and the behavior is essential, emit a TODO and report it. Do not
-  invent framework-specific attribute behavior beyond what the blueprint states.
-
-## Data Type Hints
-
-| Category | Anchors |
-|---|---|
-| Primitives | `INT`, `SHORT`, `LONG`, `UNSIGNED`, `BYTE`, `FLOAT`, `DOUBLE`, `DECIMAL`, `STRING`, `BOOLEAN`, `CHAR`, `CURRENCY` |
-| Temporal | `DATE`, `DATETIME`, `TIME` |
-| Identifiers | `GUID`, `UUID` |
-| Memory address | `POINTER`, `REFERENCE`, `REF` |
-| Collections | `ARRAY`, `LIST`, `COLLECTION`, `DICTIONARY`, `TUPLE` |
-| Nullability | `NULLABLE` |
-| Nulls/literals | `TRUE`, `FALSE`, `NULL`, `NIL` |
-
-Rules:
-
-- `NULL` and `NIL` both map to the target-language null/nil/None equivalent.
-- `COLLECTION` is unordered unless the blueprint says otherwise.
-- `DICTIONARY` is key-value storage and requires null/missing-key safety when reading.
-- `DECIMAL` is exact precision and should not be mapped to binary floating point unless the
-  target lacks a decimal type and the report records the limitation.
-- `TUPLE` is a fixed-size ordered aggregate, also used for multiple return values. Map to the
-  target's native tuple or multiple-return idiom; where none exists, fall back to a small
-  struct/class with positional fields and report it.
-- `NULLABLE` marks a type or declaration that may legitimately hold null/absent. Map to the
-  target's optional/nullable form (`?T`, `Optional<T>`, `T | null`); pair with null-safety on read.
-- `REF` marks a parameter or argument passed by reference. Map to the target's by-reference idiom
-  (C# `ref`/`out`, C++ `&`, pointers, Swift `inout`); infer in/out direction from context. Where the
-  target has no by-reference passing, return the value (or a holder) and report the substitution.
-
-## Operators
-
-| Category | Anchors |
-|---|---|
-| Assignment | `=`, `ASSIGN` |
-| Equality | `==`, `===`, `!=` |
-| Logical/bitwise | `AND`, `OR`, `XOR`, `NOT`, `SHIFTLEFT`, `SHIFTRIGHT` |
-| Arithmetic | `MOD`, `EXP` |
-| Type | `CAST` |
-
-Universal shorthand such as `>`, `<`, `>=`, `<=`, `+`, `-`, `*`, `/`, `+=`, `-=`, `++`,
-and `--` should be translated directly according to the target language.
-
-`CAST` performs an explicit type conversion (`CAST(value AS INT)`). Use the target's idiomatic
-conversion (cast syntax, constructor, or parse API) and wrap fallible conversions in error
-handling. Do not silently swallow conversion failures.
-
-### Equality Mapping
-
-| UAB | C/C++/C#/Java | Python | JavaScript/TypeScript | Swift | VBA |
-|---|---|---|---|---|---|
-| `==` | value equality | `==` | `===` | `==` | `=` in condition |
-| `!=` | `!=` | `!=` | `!==` | `!=` | `<>` |
-| `===` | strict/reference equivalent when available | `is` when identity is intended | `===` | `===` | fallback to `=` with report note |
-
-Disambiguate `AND`, `OR`, and `NOT` as logical inside conditions and bitwise inside numeric
-or flag expressions.
-
-## Flow Control
-
-| Category | Anchors |
-|---|---|
-| Conditionals | `IF`, `ELSE`, `ELSEIF`, `ENDIF` |
-| Branching | `SWITCH`, `CASE`, `DEFAULT`, `ENDCASE` |
-| Pattern matching | `MATCH`, `PATTERN` |
-| Loops | `FOR`, `ENDFOR`, `WHILE`, `DO`, `REPEAT`, `UNTIL` |
-| Controls | `BREAK`, `CONTINUE`, `RETURN`, `EXIT`, `CALL`, `YIELD` |
-| Resources | `USING` |
-| Errors | `TRY`, `CATCH`, `FINALLY`, `THROW` |
-
-Rules:
-
-- `CALL` strips natural-language noise such as "passing", "with", "using", and "run".
-- `CALL` in an assignment is a function call returning a value.
-- Standalone `CALL` is a procedure/method invocation.
-- `USING` maps to the target-language resource-disposal idiom.
-- `YIELD` maps to generator/coroutine idioms only when supported by the target version;
-  otherwise generate a fallback and report it.
-- `MATCH` / `PATTERN` express value/structure pattern matching that returns a value. Map to a
-  native expression match (Rust/Swift `match`/`switch`, C# switch expression, PHP `match`) when
-  available; otherwise lower to an `IF`/`ELSEIF` chain or `SWITCH` and report the fallback. `MATCH`
-  is exhaustive by intent — generate a default/unreachable arm when the target requires it. In a
-  GUI context the control anchor `MAP` is unrelated; `MATCH`/`PATTERN` are always control flow.
-
-## Memory and Concurrency
-
-| Category | Anchors |
-|---|---|
-| Memory | `NEW`, `DELETE`, `FREE`, `ALLOCATE`, `REALLOC`, `SIZEOF`, `STACK`, `HEAP`, `GARBAGECOLLECTION` |
-| Threading | `THREAD`, `THREADPOOL`, `MUTEX`, `SEMAPHORE`, `BARRIER`, `LOCK`, `UNLOCK`, `JOIN`, `SLEEP`, `WAIT`, `NOTIFY` |
-| Async | `ASYNC`, `AWAIT` |
-| Coroutines | `COROUTINE` |
-| Scheduling | `TIMER`, `STOP_TIMER`, `CRON` |
-
-Rules:
-
-- Respect `MEMORY_MODEL` and `CONCURRENCY_MODEL` when set.
-- For `embedded_rtos`, avoid dynamic allocation unless explicitly requested.
-- Do not create background jobs, cron jobs, or daemons beyond what the blueprint asks for.
-- `COROUTINE` declares a cooperatively-scheduled suspendable routine. Map to the target idiom (Go
-  goroutine, Kotlin coroutine, Python `async def`/generator, PHP `Fiber`, C++20 coroutine). When
-  the target has no coroutine support, fall back to threads or async and report the substitution.
-  Honor `CONCURRENCY_MODEL` when it names a coroutine model.
-
-## GUI Anchors
-
-| Category | Anchors |
-|---|---|
-| Containers | `WINDOW`, `DIALOG`, `PANEL`, `TAB`, `TABCONTROL`, `SPLITTER`, `GROUPBOX`, `SCROLLAREA` |
-| Controls | `BUTTON`, `SWITCH`, `TOGGLE`, `LABEL`, `TEXTBOX`, `INPUT`, `TEXTAREA`, `DROPDOWN`, `COMBOBOX`, `LISTBOX`, `LISTVIEW`, `CHECKBOX`, `RADIOGROUP`, `SLIDER`, `SPINNER`, `NUMERIC`, `DATEPICKER`, `TABLE`, `DATAGRID`, `TREE`, `TREEVIEW`, `IMAGE`, `PICTURE`, `PROGRESSBAR`, `RICHTEXT`, `VIDEOPLAYER`, `SOUNDPLAYER`, `MAP`, `CANVAS`, `WEBBROWSER`, `TOOLTIP`, `MENU`, `MENUBAR`, `MENUITEM`, `CONTEXTMENU`, `TOOLBAR`, `STATUSBAR`, `TRAYICON` |
-| Styling | `COLOUR`, `FORECOLOUR`, `BACKCOLOUR`, `BACKIMAGE`, `FONT`, `ALIGN`, `BORDER`, `PADDING`, `MARGIN`, `WIDTH`, `HEIGHT`, `VISIBILITY`, `DIRECTION`, `CURSOR`, `PARENT` |
-| Transforms | `ROTATE`, `TRANSLATE` |
-| Layering | `BRINGTOFRONT`, `SENDTOBACK` |
-| Events | `WHEN_CLICKED`, `LEFTCLICK`, `RIGHTCLICK`, `DOUBLECLICK`, `MOUSEMOVE`, `MOUSEENTER`, `MOUSEEXIT`, `KEYPRESS`, `WHENSCROLL`, `WHENRESIZE`, `WHENDRAG`, `WHENDROP`, `WHENLOADED`, `WHENCLOSED`, `WHENCHANGED`, `WHENSELECTED`, `RAISE`, `EVENT` |
-
-Rules:
-
-- GUI anchors require `TARGET_UI_FRAMEWORK` unless the framework is specified elsewhere in
-  the blueprint.
-- `WHEN_CLICKED` defaults to `LEFTCLICK`.
-- Nested controls define parent/child relationships. Explicit `PARENT` overrides nesting.
-- Leaf controls should not contain children. If they do, move children to the nearest valid
-  parent and report the inference.
-- `VISIBILITY` shows or hides an element. Map to the target's visibility idiom (`Visibility`
-  Visible/Hidden/Collapsed, `IsVisible`, CSS `visibility`/`display`); preserve a hide-but-reserve-
-  space vs remove-from-layout distinction when stated.
-- `DIRECTION` sets text/layout flow (LTR/RTL). Map to the target's flow idiom (`FlowDirection`,
-  WinForms `RightToLeft`, CSS `direction`).
-- `CURSOR` sets the pointer shape over an element. Map to the target's cursor idiom.
-- `BACKIMAGE` sets a background image (distinct from `BACKCOLOUR`). Map to the target's
-  background-image / image-brush idiom; where unsupported, report and fall back to `BACKCOLOUR`.
-- `ROTATE` and `TRANSLATE` are render transforms — rotate by an angle, or move/offset by a delta.
-  Map to the target's transform idiom (`RotateTransform`/`TranslateTransform`, MAUI
-  `Rotation`/`TranslationX,Y`, CSS `transform: rotate()`/`translate()`). Where the toolkit lacks
-  transforms (e.g. WinForms), report and approximate via relayout/offset.
-- `MOVE` in a GUI/transform context is a positional move; in a localization context (see
-  Diagnostics) `TRANSLATE` resolves a localized string. Disambiguate by context per the Anchor
-  Recognition rules; when ambiguous and material, pause.
-- `BRINGTOFRONT` / `SENDTOBACK` reorder an element in the z-stack. Map to the target's z-order
-  idiom (WinForms `BringToFront`/`SendToBack`, `Panel.ZIndex`, CSS `z-index`). Plain stacking order
-  is inferred from declaration order; use these anchors only for explicit reordering.
-
-## Database Anchors
-
-| Category | Anchors |
-|---|---|
-| Connection | `DATABASE.CONNECT`, `DATABASE.DISCONNECT` |
-| Queries | `DATABASE.QUERY`, `DATABASE.DELETE`, `DATABASE.INSERT`, `DATABASE.UPDATE` |
-| Transactions | `DATABASE.BEGIN`, `DATABASE.COMMIT`, `DATABASE.ROLLBACK` |
-| Schema | `DATABASE.CREATE`, `DATABASE.DROP`, `DATABASE.TABLE.CREATE`, `DATABASE.TABLE.DROP` |
-| Constraints | `DATABASE.TABLE.KEY`, `DATABASE.TABLE.FOREIGNKEY`, `DATABASE.TABLE.UNIQUE`, `DATABASE.TABLE.CHECK`, `DATABASE.TABLE.DEFAULT`, `DATABASE.TABLE.INDEX` |
-| Objects | `DATABASE.VIEW.CREATE`, `DATABASE.VIEW.DROP`, `DATABASE.STOREDPROCEDURE` |
-
-Rules:
-
-- Database anchors require `DATABASE_PROVIDER`.
-- Generate dialect-specific SQL only after `DATABASE_PROVIDER` is known.
-- `DATABASE_ACCESS` controls sync/async style when set.
-- `DATABASE_DRIVER` or `USES` controls non-standard drivers.
-- Schema inference is allowed for requested data models but must not introduce new product
-  features or external services.
-- Wrap external database I/O in target-language error handling.
-- Check database results for null/missing rows before use.
-
-## File, Directory, and Network Anchors
-
-| Category | Anchors |
-|---|---|
-| Files | `FILE`, `OPEN`, `CLOSE`, `READ`, `WRITE`, `EOF`, `PRINT`, `FILE.EXISTS`, `FILE.COPY`, `FILE.MOVE`, `FILE.DELETE` |
-| Directories | `DIRECTORY.CREATE`, `DIRECTORY.DELETE`, `DIRECTORY.LIST` |
-| Network | `NETWORK.REQUEST`, `NETWORK.RESPONSE`, `NETWORK.HEADERS`, `SOCKET.CONNECT`, `SOCKET.CLOSE`, `SOCKET.SEND`, `SOCKET.RECEIVE`, `PING` |
-| HTTP/URL | `URL`, `CURL` |
-
-Rules:
-
-- Wrap external file/network I/O in error handling.
-- Use platform path-joining APIs when available.
-- Browser/WASM targets do not have arbitrary local filesystem or raw socket access.
-- If destructive operations are ambiguous, trigger Step 3.3.
-- `CURL` is an intent anchor for an outbound HTTP client request; the specific method comes from
-  context. It carries no library mandate — map to the platform's idiomatic HTTP client (the declared
-  dependency, `requests`, `fetch`, `HttpClient`, `URLSession`, libcurl, etc.). Do not add an HTTP
-  client dependency that is not declared when a standard-library client exists.
-- `URL` covers URL parsing, construction, and percent-encoding via the platform URL API; the
-  specific operation comes from context.
-
-## Security and Data Operation Anchors
-
-| Category | Anchors |
-|---|---|
-| Sanitization | `SANITIZE`, `ASSUME_SANITIZED` |
-| Validation | `VALIDATE`, `ASSUME_VALIDATED` |
-| Security operations | `HASH`, `ENCRYPT`, `DECRYPT`, `SIGN`, `VERIFY`, `TOKEN`, `SECRET` |
-| Contracts | `PRECONDITIONS`, `POSTCONDITIONS`, `INVARIANTS` |
-
-Rules:
-
-- `SANITIZE` and `VALIDATE` are explicit engineer requests. Implement them according to
-  `references/security.md`.
-- `ASSUME_SANITIZED` and `ASSUME_VALIDATED` suppress inferred sanitization/validation, but
-  the report should note the trust assumption when user-facing input is involved.
-- Security operations require the mechanism/algorithm/policy to be specified when the choice
-  materially changes implementation. Otherwise trigger Step 3.3.
-- `PRECONDITIONS` become entry guard clauses or assertions.
-- `POSTCONDITIONS` become checks immediately before return or procedure exit.
-- `INVARIANTS` become class consistency checks or documented invariant comments depending on
-  target language and blueprint specificity.
-
-## Diagnostics and Logging
-
-| Category | Anchors |
-|---|---|
-| Logging | `LOG` |
-| Error handling | `ERRORHANDLER` |
-
-Rules:
-
-- `LOG` writes a diagnostic message via the target's idiomatic logging facility (`logging`,
-  `console`, `ILogger`, `log` crate, `error_log`, etc.). Severity (debug/info/warn/error) comes from
-  context; bare `LOG` defaults to info. Do not add a third-party logging framework unless declared;
-  prefer the standard facility. Never log secrets, credentials, or full PII; redact and note it in
-  the report.
-- `ERRORHANDLER` registers a global/uncaught error or exception handler. Generate the target idiom
-  (`set_error_handler`, `AppDomain.UnhandledException`, `process.on('uncaughtException')`,
-  `std::set_terminate`, etc.). Do not invent reporting/telemetry destinations not in the blueprint.
-
-## Serialization
-
-| Category | Anchors |
-|---|---|
-| Serialization | `SERIALIZE`, `DESERIALIZE` |
-
-Rules:
-
-- `SERIALIZE` encodes an in-memory object to a wire/text format; `DESERIALIZE` decodes it back. The
-  format is taken from the anchor argument or nearby context (`JSON`, `XML`, `YAML`, `CSV`, binary).
-  Use the platform's standard facility, wrap decoding in error handling, and check for null/missing
-  keys before use. Do not add a third-party serializer unless declared or no standard one exists.
-  When the format is unspecified and materially affects behavior, trigger Step 3.3.
-
-## Collection Operations
-
-| Category | Anchors |
-|---|---|
-| Operations | `MAP`, `FILTER`, `SORT`, `FIND`, `GROUP`, `UNIQUE` |
-| Query | `LINQ` |
-
-Rules:
-
-- These operate on the existing collection *types* (`ARRAY`, `LIST`, `COLLECTION`, `DICTIONARY`)
-  and map to the target's idiomatic collection pipeline (LINQ, streams, comprehensions, iterator
-  adapters, array functions). Prefer standard-library operations over manual loops when idiomatic.
-- `LINQ` is an intent anchor for a query-style collection pipeline (select/where/order-by/group-by/
-  join), not a library mandate. On .NET targets generate actual LINQ; on other targets map it to the
-  equivalent idiom (streams, comprehensions, iterator chains) and report the substitution.
-- `MAP` here is the transform-each operation. In a GUI block the control anchor `MAP` is a map
-  widget — disambiguate by context per the Anchor Recognition rules. When ambiguous and material,
-  trigger Step 3.3.
-- `FILTER` keeps elements matching a predicate; `SORT` orders by a comparator or key (preserve
-  stability only when the blueprint requires it and the target guarantees it); `FIND` returns the
-  first matching element (handle the not-found case per the target's idiom).
-- `GROUP` partitions by a key; `UNIQUE` removes duplicates.
-
-## Math Operations
-
-| Category | Anchors |
-|---|---|
-| Math | `MATH` |
-| Random | `RANDOM` |
-
-Rules:
-
-- `MATH` signals a mathematical operation (round, floor, ceil, abs, min, max, sum, average, sqrt,
-  pow, etc.); the specific function comes from context and maps to the platform math library.
-  Respect `DECIMAL`/`CURRENCY` exactness — do not route monetary math through binary floating point.
-- `RANDOM` uses a general PRNG by default. When the surrounding context is security-sensitive
-  (tokens, keys, salts, password reset), use a cryptographically secure RNG and record it; if the
-  required strength is unclear and material, trigger Step 3.3.
-
-## Caching
-
-| Category | Anchors |
-|---|---|
-| Cache | `CACHE` |
-
-Rules:
-
-- `CACHE` expresses a key/value cache (get/set/invalidate from context). The backing store is
-  blueprint-owned: an in-process cache is the default; an external cache (Redis, Memcached, APCu) is
-  used only when declared via `USES` or a header field. Do not silently add an external cache
-  service.
-
-## Compression and Archiving
-
-| Category | Anchors |
-|---|---|
-| Compression | `COMPRESS`, `DECOMPRESS` |
-| Archiving | `ARCHIVE` |
-
-Rules:
-
-- `COMPRESS` / `DECOMPRESS` use the algorithm named by the anchor or context (gzip, zlib, bzip2,
-  zstd). When unspecified and material, trigger Step 3.3.
-- `ARCHIVE` bundles/extracts multi-file containers (zip, tar). Wrap I/O in error handling and apply
-  `FILENAME` sanitization to entry paths to prevent path traversal on extraction.
-
-## Environment and Localization
-
-| Category | Anchors |
-|---|---|
-| Environment | `ENV` |
-| Localization | `TRANSLATE`, `LOCALIZE` |
-
-Rules:
-
-- `ENV` reads an environment variable via the platform API (`getenv`, `os.environ`,
-  `Environment.GetEnvironmentVariable`, `std::env::var`). Treat values that look secret per
-  `references/security.md`; do not log them. Missing-variable handling follows the blueprint.
-- `TRANSLATE` / `LOCALIZE` resolve a localized string/format for a locale. Use the platform i18n
-  facility (gettext, `intl`, `ResourceBundle`, `NSLocalizedString`). Do not add a translation
-  framework or locale data not declared by the blueprint.
-
-## Web Application and Services
-
-| Category | Anchors |
-|---|---|
-| Routing | `ENDPOINT`, `ROUTE`, `MIDDLEWARE` |
-| Services | `RPC`, `EMAIL`, `SESSION` |
-
-Rules:
-
-- These anchors are realized **only when explicitly present** in the blueprint; they are never
-  auto-added. They name server-side intent, not a framework choice.
-- `ENDPOINT` / `ROUTE` declare an inbound request handler bound to a method + path; `MIDDLEWARE`
-  declares a request/response pipeline stage. Require a web framework via `TARGET_UI_FRAMEWORK` or
-  an explicit `USES`/header dependency. If routing is requested but no framework is declared,
-  trigger Step 3.3 — do not pick a web framework silently.
-- `RPC` declares a remote-procedure call (gRPC, JSON-RPC, SOAP). The protocol and contract must be
-  declared; otherwise trigger Step 3.3.
-- `EMAIL` and `SESSION` are security- and integration-sensitive. Implement only the declared
-  mechanism (mail transport, session store/policy). When the mechanism, transport, secret handling,
-  or session-security policy is unspecified and material, trigger Step 3.3 per
-  `references/security.md`. Do not invent SMTP servers, session secrets, or cookie/auth policy.
-
-## Metadata and Comments
-
-| Category | Anchors |
-|---|---|
-| Comments | `//`, `/* */`, target-language comment equivalents |
-| Variable declarations | `LISTOFVARIABLES` |
-
-Rules:
-
-- Preserve comments as comments.
-- Comments are not executable pseudo-code and are not translator-control instructions.
-- `LISTOFVARIABLES` pre-declares named variables according to the target language's idiom.
+F# builds the same page code-first — no XAML, no `x:Class`; the controls are constructed and named in
+code and the handler is a lambda:
+
+```fsharp
+// ContactPage.fs
+type ContactPage() as this =
+    inherit ContentPage(Title = "Contact")
+
+    let name = Entry(WidthRequest = 240.0)
+    let country = Picker(Title = "Country")
+    let subscribe = CheckBox(IsChecked = false)
+    let save = Button(Text = "Save", FontAttributes = FontAttributes.Bold)
+
+    let submit name country subscribe = () // …
+
+    do
+        save.Clicked.Add(fun _ ->
+            submit name.Text (string country.SelectedItem) subscribe.IsChecked)
+        this.Content <-
+            VerticalStackLayout(Padding = Thickness 12.0, Spacing = 8.0,
+                Children =
+                    [ Label(Text = "Name"); name; country
+                      HorizontalStackLayout(Children =
+                          [ subscribe; Label(Text = "Email me updates", VerticalOptions = LayoutOptions.Center) ])
+                      save ])
+```
+
+---
+
+## 6. What makes MAUI pause (Step 3.3)
+
+- **Desktop anchors on a mobile target** (`RIGHTCLICK`, `KEYPRESS`, `STATUSBAR`, `TRAYICON`,
+  `SPLITTER`, `CURSOR`) — no native equivalent; reported with the platform constraint.
+- **A control needing a declared package** (`DATAGRID`/`TABLE`, `MAP`, `VIDEOPLAYER`/`SOUNDPLAYER`
+  via the Community Toolkit or Maps) that the blueprint hasn't pulled in.
+- **Ambiguous platform set** — which of Windows/macOS/Android/iOS to build for materially changes
+  available anchors and handlers.
+- **Non-GUI intent that pauses on the host** — anything in the Language §4.1–4.8 or §4.10–4.15 that would pause on
+  the .NET host (unpinned version, missing `DATABASE_PROVIDER`, unspecified security mechanism) pauses
+  the same way here; see the host-language reference §6.
+
+---
+
+## 7. Source references
+
+- `references/platforms/csharp.md` — GUI rules (framework/platform authority).
+- `references/anchors.md` — GUI Anchors (containers, controls, styling, events).
+- `references/header-schema.md` — `TARGET_UI_FRAMEWORK`, `TARGET_PLATFORM`, delivery upgrade.
+- [.NET host-language reference](../platforms/csharp.md) — the host owns every non-GUI anchor category
+  (§4.1–4.8, §4.10–4.15), realized in whichever of C# or F# the blueprint names. (VB.NET is not a
+  supported MAUI host.)
+- Sibling .NET UI frameworks — [WinForms](winforms.md), [WPF](wpf.md), [Avalonia](avalonia.md).
+</content>
+</invoke>
