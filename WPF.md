@@ -672,12 +672,3 @@ type ContactWindow() =
   host-language reference, not WPF.
 
 ---
-
-## 7. Source references
-
-- `references/platforms/csharp.md` — GUI rules (framework/platform authority).
-- `references/anchors.md` — GUI Anchors (containers, controls, styling, events).
-- `references/header-schema.md` — `TARGET_UI_FRAMEWORK`, `TARGET_PLATFORM`, delivery upgrade.
-- [.NET host-language reference](../platforms/csharp.md) — every non-GUI anchor category (§4.1–4.8,
-  §4.10–4.15) is realized by the .NET host language in whichever of C#, F#, or VB.NET the blueprint names.
-- Sibling .NET UI frameworks — [WinForms](winforms.md), [.NET MAUI](maui.md), [Avalonia](avalonia.md).
