@@ -1,17 +1,23 @@
-# WinForms — UI Framework Wiki (C#)
+# WinForms — UI Framework Wiki (.NET)
 
 > Derived from `references/platforms/csharp.md` (GUI section) and `references/anchors.md`
-> (GUI Anchors). This page is for the software engineer writing blueprints; it is **not** loaded at translation
+> (GUI Anchors). This page is for humans writing blueprints; it is **not** loaded at translation
 > time. If it conflicts with those references, the references win.
 >
-> Companion page: [C# platform wiki](../platforms/csharp.md). See the other C# UI frameworks:
-> [WPF](wpf.md) · [.NET MAUI](maui.md) · [Avalonia](avalonia.md).
+> WinForms is a **.NET** framework: the host language may be **C#, F#, or VB.NET** (chosen by
+> `TARGET_LANGUAGE`). Every non-GUI anchor is realized by that host language, and the GUI mappings
+> below use the same `System.Windows.Forms` types from any of them. Examples are shown in **C#**,
+> **F#**, and **VB.NET**; all three target the same framework in their own syntax.
+>
+> Companion page: the [.NET host-language reference](../platforms/csharp.md) — non-GUI anchors follow
+> the same anchor→.NET mappings in whichever of C#, F#, or VB.NET the blueprint names. See the other
+> .NET UI frameworks: [WPF](wpf.md) · [.NET MAUI](maui.md) · [Avalonia](avalonia.md).
 
 ---
 
 ## 1. Overview — what targeting WinForms means
 
-**WinForms** (`System.Windows.Forms`) is the **default** C# GUI framework on Windows. It is
+**WinForms** (`System.Windows.Forms`) is the **default** .NET GUI framework on Windows. It is
 **Windows-only** — the translator will not emit it for a Linux or macOS `TARGET_PLATFORM` (it would
 pause and steer toward Avalonia/MAUI, see §6).
 
@@ -22,11 +28,14 @@ each control anchor becomes a `new` object, each styling anchor a property assig
 anchor a `+=` handler.
 
 Unlike [HTML](html.md)/[CSS](css.md) — which are *only* a view layer and answer "Not Supported" for
-logic, data, and persistence — WinForms is a **C# framework** running on the full C# host language.
-So the non-GUI anchor categories (§4.1–4.8, §4.10–4.15) *are* supported: they are realized by
-**C# itself**, not by WinForms. WinForms' own contribution is exactly one category — the **GUI**
-(§4.9). Every non-GUI section on this page therefore defers to the matching section of
-[csharp.md](../platforms/csharp.md).
+logic, data, and persistence — WinForms is a **.NET framework** running on a full .NET host language.
+That host is **C#, F#, or VB.NET** (whichever `TARGET_LANGUAGE` names). So the non-GUI anchor
+categories (§4.1–4.8, §4.10–4.15) *are* supported: they are realized by the **.NET host language
+itself**, not by WinForms. WinForms' own contribution is exactly one category — the **GUI** (§4.9),
+where the same `System.Windows.Forms` types are constructed from any of the three languages. Every
+non-GUI section on this page therefore defers to the matching section of the
+[.NET host-language reference](../platforms/csharp.md) — whichever of C#, F#, or VB.NET the blueprint
+names, following the same anchor→.NET mappings in its own syntax.
 
 When the blueprint requests a runnable app (a `Form` with an entry point), delivery is upgraded to
 at least `both` (`references/header-schema.md`).
@@ -38,9 +47,10 @@ at least `both` (`references/header-schema.md`).
 | Field | Why it matters for WinForms |
 |---|---|
 | `TARGET_UI_FRAMEWORK: WinForms` | Selects this framework. Also the **default** when GUI is needed on Windows and none is declared. |
+| `TARGET_LANGUAGE` | **C#**, **F#**, or **VB.NET** — the .NET host language. All three target the same WinForms types. |
 | `TARGET_PLATFORM` | Must be **Windows**. WinForms on Linux/macOS pauses at Step 3.3. |
 | `TARGET_LANGUAGE_VERSION` | `.NET 8` default; WinForms also runs on .NET Framework 4.x for legacy targets. |
-| `NAMING_CONVENTIONS` | `PascalCase` types/members is the C# idiom. |
+| `NAMING_CONVENTIONS` | `PascalCase` types/members is the shared .NET idiom (C#, F#, and VB.NET). |
 
 See `references/header-schema.md` for the full schema.
 
@@ -48,14 +58,16 @@ See `references/header-schema.md` for the full schema.
 
 ## 3. Version sensitivity
 
-WinForms tracks its C# host: the translator targets **.NET 8 / C# 12** by default, and the same
-version gates described on [csharp.md](../platforms/csharp.md) §3 (`record`, file-scoped namespaces,
-`required`, collection expressions, …) apply to the code-behind. Two WinForms-specific notes:
+WinForms tracks its .NET host: the translator targets **.NET 8** by default (C# 12 for a C# host, and
+the current F# / VB.NET compilers for those hosts), and the same version gates described on the
+[host-language reference](../platforms/csharp.md) §3 (`record`, file-scoped namespaces, `required`,
+collection expressions, … for C#; the equivalent F#/VB.NET features) apply to the code-behind. Two
+WinForms-specific notes:
 
 | Target | Behaviour |
 |---|---|
 | **.NET 8** (default) | Modern WinForms on modern .NET; the default emission. |
-| **.NET Framework 4.x** | Supported for **legacy** targets; pin it and the host falls back per csharp.md §3 (no file-scoped namespaces, `Newtonsoft.Json` only if declared, etc.). |
+| **.NET Framework 4.x** | Supported for **legacy** targets; pin it and the host falls back per the host-language reference §3 (no file-scoped namespaces, `Newtonsoft.Json` only if declared, etc.). |
 | Platform | WinForms is **Windows-only** — a non-Windows `TARGET_PLATFORM` pauses (see §6); it is not gated by version. |
 
 ---
@@ -63,207 +75,208 @@ version gates described on [csharp.md](../platforms/csharp.md) §3 (`record`, fi
 ## 4. Anchor reference — mapping & usage
 
 This section lists **every** anchor in `references/anchors.md`, grouped by category, so the page
-lines up 1:1 with [csharp.md](../platforms/csharp.md) and the other framework pages. WinForms' home
-category is the **GUI** anchors (§4.9) — the one category WinForms itself realizes. For **every other
-category**, WinForms adds nothing: the anchors are supported by the **C# host language**, so each row
-maps to the C# host and its **Usage** column defers to the matching section of
-[csharp.md](../platforms/csharp.md). `…` marks an elided body.
+lines up 1:1 with the [host-language reference](../platforms/csharp.md) and the other framework pages.
+WinForms' home category is the **GUI** anchors (§4.9) — the one category WinForms itself realizes. For
+**every other category**, WinForms adds nothing: the anchors are supported by the **.NET host
+language** (C#, F#, or VB.NET), so each row maps to that host and its **Usage** column defers to the
+matching section of the [host-language reference](../platforms/csharp.md) — the same mappings in
+whichever of C#, F#, or VB.NET the blueprint names. `…` marks an elided body.
 
 ### 4.1 Organization & dependencies
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `MODULE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `NAMESPACE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `USES` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `DEPENDS_ON` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `START` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `END` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
+| `MODULE` | .NET host | Not Supported |
+| `NAMESPACE` | .NET host | Not Supported |
+| `USES` | .NET host | Not Supported |
+| `DEPENDS_ON` | .NET host | Not Supported |
+| `START` | .NET host | Not Supported |
+| `END` | .NET host | Not Supported |
 
 ### 4.2 Types & members
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `CLASS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `STRUCT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `ENUM` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `INTERFACE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `DELEGATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `RECORD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PROCEDURE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `FUNCTION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PROPERTY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `CONSTRUCTOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `DESTRUCTOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `EXTENDS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `IMPLEMENTS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `GENERIC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PUBLIC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PRIVATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PROTECTED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `INTERNAL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
+| `CLASS` | .NET host | Not Supported |
+| `STRUCT` | .NET host | Not Supported |
+| `ENUM` | .NET host | Not Supported |
+| `INTERFACE` | .NET host | Not Supported |
+| `DELEGATE` | .NET host | Not Supported |
+| `RECORD` | .NET host | Not Supported |
+| `PROCEDURE` | .NET host | Not Supported |
+| `FUNCTION` | .NET host | Not Supported |
+| `PROPERTY` | .NET host | Not Supported |
+| `CONSTRUCTOR` | .NET host | Not Supported |
+| `DESTRUCTOR` | .NET host | Not Supported |
+| `EXTENDS` | .NET host | Not Supported |
+| `IMPLEMENTS` | .NET host | Not Supported |
+| `GENERIC` | .NET host | Not Supported |
+| `PUBLIC` | .NET host | Not Supported |
+| `PRIVATE` | .NET host | Not Supported |
+| `PROTECTED` | .NET host | Not Supported |
+| `INTERNAL` | .NET host | Not Supported |
 
 ### 4.3 Modifiers, constants & metadata
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `CONSTANT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `READONLY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `STATIC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `ABSTRACT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `ATTRIBUTE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `ANNOTATION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `DECORATOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
+| `CONSTANT` | .NET host | Not Supported |
+| `READONLY` | .NET host | Not Supported |
+| `STATIC` | .NET host | Not Supported |
+| `ABSTRACT` | .NET host | Not Supported |
+| `ATTRIBUTE` | .NET host | Not Supported |
+| `ANNOTATION` | .NET host | Not Supported |
+| `DECORATOR` | .NET host | Not Supported |
 
 ### 4.4 Data types
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `INT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `SHORT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `LONG` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `UNSIGNED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `BYTE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `FLOAT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DOUBLE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DECIMAL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `CURRENCY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `STRING` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `CHAR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `BOOLEAN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DATETIME` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `TIME` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `GUID` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `UUID` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `POINTER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `REFERENCE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `REF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `ARRAY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `LIST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `COLLECTION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DICTIONARY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `TUPLE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `NULLABLE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `TRUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `FALSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `NULL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `NIL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
+| `INT` | .NET host | Not Supported |
+| `SHORT` | .NET host | Not Supported |
+| `LONG` | .NET host | Not Supported |
+| `UNSIGNED` | .NET host | Not Supported |
+| `BYTE` | .NET host | Not Supported |
+| `FLOAT` | .NET host | Not Supported |
+| `DOUBLE` | .NET host | Not Supported |
+| `DECIMAL` | .NET host | Not Supported |
+| `CURRENCY` | .NET host | Not Supported |
+| `STRING` | .NET host | Not Supported |
+| `CHAR` | .NET host | Not Supported |
+| `BOOLEAN` | .NET host | Not Supported |
+| `DATE` | .NET host | Not Supported |
+| `DATETIME` | .NET host | Not Supported |
+| `TIME` | .NET host | Not Supported |
+| `GUID` | .NET host | Not Supported |
+| `UUID` | .NET host | Not Supported |
+| `POINTER` | .NET host | Not Supported |
+| `REFERENCE` | .NET host | Not Supported |
+| `REF` | .NET host | Not Supported |
+| `ARRAY` | .NET host | Not Supported |
+| `LIST` | .NET host | Not Supported |
+| `COLLECTION` | .NET host | Not Supported |
+| `DICTIONARY` | .NET host | Not Supported |
+| `TUPLE` | .NET host | Not Supported |
+| `NULLABLE` | .NET host | Not Supported |
+| `TRUE` | .NET host | Not Supported |
+| `FALSE` | .NET host | Not Supported |
+| `NULL` | .NET host | Not Supported |
+| `NIL` | .NET host | Not Supported |
 
 ### 4.5 Operators
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `=` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `ASSIGN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `==` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `===` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `!=` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `AND` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `OR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `XOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `NOT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `SHIFTLEFT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `SHIFTRIGHT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `MOD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `EXP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `CAST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
+| `=` | .NET host | Not Supported |
+| `ASSIGN` | .NET host | Not Supported |
+| `==` | .NET host | Not Supported |
+| `===` | .NET host | Not Supported |
+| `!=` | .NET host | Not Supported |
+| `AND` | .NET host | Not Supported |
+| `OR` | .NET host | Not Supported |
+| `XOR` | .NET host | Not Supported |
+| `NOT` | .NET host | Not Supported |
+| `SHIFTLEFT` | .NET host | Not Supported |
+| `SHIFTRIGHT` | .NET host | Not Supported |
+| `MOD` | .NET host | Not Supported |
+| `EXP` | .NET host | Not Supported |
+| `CAST` | .NET host | Not Supported |
 
 ### 4.6 Flow control
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `IF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ELSEIF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ELSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ENDIF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `SWITCH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CASE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `DEFAULT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ENDCASE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `MATCH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `PATTERN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `FOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ENDFOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `WHILE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `DO` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `REPEAT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `UNTIL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `BREAK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CONTINUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `RETURN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `EXIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CALL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `YIELD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `USING` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `TRY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CATCH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `FINALLY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `THROW` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
+| `IF` | .NET host | Not Supported |
+| `ELSEIF` | .NET host | Not Supported |
+| `ELSE` | .NET host | Not Supported |
+| `ENDIF` | .NET host | Not Supported |
+| `SWITCH` | .NET host | Not Supported |
+| `CASE` | .NET host | Not Supported |
+| `DEFAULT` | .NET host | Not Supported |
+| `ENDCASE` | .NET host | Not Supported |
+| `MATCH` | .NET host | Not Supported |
+| `PATTERN` | .NET host | Not Supported |
+| `FOR` | .NET host | Not Supported |
+| `ENDFOR` | .NET host | Not Supported |
+| `WHILE` | .NET host | Not Supported |
+| `DO` | .NET host | Not Supported |
+| `REPEAT` | .NET host | Not Supported |
+| `UNTIL` | .NET host | Not Supported |
+| `BREAK` | .NET host | Not Supported |
+| `CONTINUE` | .NET host | Not Supported |
+| `RETURN` | .NET host | Not Supported |
+| `EXIT` | .NET host | Not Supported |
+| `CALL` | .NET host | Not Supported |
+| `YIELD` | .NET host | Not Supported |
+| `USING` | .NET host | Not Supported |
+| `TRY` | .NET host | Not Supported |
+| `CATCH` | .NET host | Not Supported |
+| `FINALLY` | .NET host | Not Supported |
+| `THROW` | .NET host | Not Supported |
 
 ### 4.7 Memory & concurrency
 
-WinForms adds nothing here — these anchors are realized by the C# host language. (Note: UI updates
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET). (Note: UI updates
 from background work must marshal back to the UI thread — `Control.Invoke`/`BeginInvoke` — but the
-concurrency primitives themselves are C#'s.)
+concurrency primitives themselves are the host language's.)
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `ASYNC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `NEW` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `FREE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `ALLOCATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `REALLOC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `SIZEOF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `STACK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `HEAP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `GARBAGECOLLECTION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `THREAD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `THREADPOOL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `MUTEX` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `SEMAPHORE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `BARRIER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `LOCK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `UNLOCK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `JOIN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `SLEEP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `WAIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `NOTIFY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `AWAIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `COROUTINE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `TIMER` | C# host (WinForms also has `System.Windows.Forms.Timer` for UI-thread ticks) | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `STOP_TIMER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `CRON` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
+| `ASYNC` | .NET host | Not Supported |
+| `NEW` | .NET host | Not Supported |
+| `DELETE` | .NET host | Not Supported |
+| `FREE` | .NET host | Not Supported |
+| `ALLOCATE` | .NET host | Not Supported |
+| `REALLOC` | .NET host | Not Supported |
+| `SIZEOF` | .NET host | Not Supported |
+| `STACK` | .NET host | Not Supported |
+| `HEAP` | .NET host | Not Supported |
+| `GARBAGECOLLECTION` | .NET host | Not Supported |
+| `THREAD` | .NET host | Not Supported |
+| `THREADPOOL` | .NET host | Not Supported |
+| `MUTEX` | .NET host | Not Supported |
+| `SEMAPHORE` | .NET host | Not Supported |
+| `BARRIER` | .NET host | Not Supported |
+| `LOCK` | .NET host | Not Supported |
+| `UNLOCK` | .NET host | Not Supported |
+| `JOIN` | .NET host | Not Supported |
+| `SLEEP` | .NET host | Not Supported |
+| `WAIT` | .NET host | Not Supported |
+| `NOTIFY` | .NET host | Not Supported |
+| `AWAIT` | .NET host | Not Supported |
+| `COROUTINE` | .NET host | Not Supported |
+| `TIMER` | .NET host (WinForms also has `System.Windows.Forms.Timer` for UI-thread ticks) | Not Supported |
+| `STOP_TIMER` | .NET host | Not Supported |
+| `CRON` | .NET host | Not Supported |
 
 ### 4.8 Collections, math, caching
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `MAP` | C# host (LINQ `Select`) — the transform op, not the map widget | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `FILTER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `SORT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `FIND` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `GROUP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `UNIQUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `LINQ` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `MATH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `RANDOM` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `CACHE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
+| `MAP` | .NET host (LINQ `Select`) — the transform op, not the map widget | Not Supported |
+| `FILTER` | .NET host | Not Supported |
+| `SORT` | .NET host | Not Supported |
+| `FIND` | .NET host | Not Supported |
+| `GROUP` | .NET host | Not Supported |
+| `UNIQUE` | .NET host | Not Supported |
+| `LINQ` | .NET host | Not Supported |
+| `MATH` | .NET host | Not Supported |
+| `RANDOM` | .NET host | Not Supported |
+| `CACHE` | .NET host | Not Supported |
 
 ### 4.9 GUI → WinForms
 
@@ -274,7 +287,7 @@ assignments (no CSS, no XAML), and event anchors become `+=` handlers. Nested an
 
 **Containers**
 
-| Anchor | WinForms type | Usage — UAB → C# |
+| Anchor | WinForms type | Usage — UAB → .NET (C# shown) |
 |---|---|---|
 | `WINDOW` | `Form` | `WINDOW "Contact"` → `class ContactForm : Form` |
 | `DIALOG` | `Form` (`ShowDialog()` for modal) | `DIALOG "Confirm"` → `new ConfirmForm().ShowDialog()` |
@@ -287,7 +300,7 @@ assignments (no CSS, no XAML), and event anchors become `+=` handlers. Nested an
 
 **Controls**
 
-| Anchor | WinForms type | Usage — UAB → C# |
+| Anchor | WinForms type | Usage — UAB → .NET (C# shown) |
 |---|---|---|
 | `BUTTON` | `Button` | `BUTTON "Save"` → `new Button { Text = "Save" }` |
 | `SWITCH` | `CheckBox { Appearance = Button }` (no native toggle) | `SWITCH active` → `new CheckBox { Appearance = Appearance.Button }` |
@@ -335,7 +348,7 @@ children — the translator moves them to the nearest valid parent and reports i
 
 WinForms styling is **per-control properties** (no CSS, no XAML).
 
-| Anchor | WinForms property | Usage — UAB → C# |
+| Anchor | WinForms property | Usage — UAB → .NET (C# shown) |
 |---|---|---|
 | `COLOUR` | `ForeColor` | `COLOUR red` → `ctrl.ForeColor = Color.Red` |
 | `FORECOLOUR` | `ForeColor` | `FORECOLOUR red` → `ctrl.ForeColor = Color.Red` |
@@ -353,13 +366,13 @@ WinForms styling is **per-control properties** (no CSS, no XAML).
 | `CURSOR` | `Cursor` | `CURSOR hand` → `ctrl.Cursor = Cursors.Hand` |
 | `PARENT` | `parent.Controls.Add(child)` | `PARENT panel` → `panel.Controls.Add(ctrl)` |
 | `ROTATE` | no toolkit transform → GDI+ paint transform (reported) | `ROTATE 90` → reported; approximate via GDI+ `Graphics.RotateTransform` |
-| `TRANSLATE` | no toolkit transform → offset/relayout (reported) — GUI move, **not** localization `TRANSLATE` | `TRANSLATE 10,0` → reported; approximate via `Location` offset |
+| `MOVE` | no toolkit transform → offset/relayout (reported) — GUI move, **not** localization `TRANSLATE` | `TRANSLATE 10,0` → reported; approximate via `Location` offset |
 | `BRINGTOFRONT` | `Control.BringToFront()` | `BRINGTOFRONT ctrl` → `ctrl.BringToFront()` |
 | `SENDTOBACK` | `Control.SendToBack()` | `SENDTOBACK ctrl` → `ctrl.SendToBack()` |
 
 **Events**
 
-| Anchor | WinForms event | Usage — UAB → C# |
+| Anchor | WinForms event | Usage — UAB → .NET (C# shown) |
 |---|---|---|
 | `WHEN_CLICKED` | `Click` (defaults to left) | `WHEN_CLICKED Save` → `save.Click += (_,_) => …` |
 | `LEFTCLICK` | `Click` | `LEFTCLICK Save` → `save.Click += (_,_) => …` |
@@ -392,6 +405,11 @@ WINDOW "Contact" sized 400 by 300
         BUTTON "Save" with bold font WHEN_CLICKED CALL Submit(name)
 END
 ```
+The same blueprint renders the identical `System.Windows.Forms` types from any of the three .NET host
+languages — only the syntax differs.
+
+**C#**
+
 ```csharp
 public sealed class ContactForm : Form                     // WINDOW "Contact"
 {
@@ -424,129 +442,199 @@ public sealed class ContactForm : Form                     // WINDOW "Contact"
 }
 ```
 
+**F#**
+
+```fsharp
+type ContactForm() as this =                               // WINDOW "Contact"
+    inherit Form()
+    do
+        this.Text <- "Contact"
+        this.ClientSize <- Size(400, 300)                  // "sized 400 by 300"
+
+        let panel =                                        // PANEL
+            new FlowLayoutPanel(
+                FlowDirection = FlowDirection.TopDown,      // "laid out top-to-bottom"
+                Dock = DockStyle.Fill)
+
+        let name = new TextBox(Width = 240)                // INPUT + WIDTH 240
+        let save =                                         // BUTTON "Save"
+            new Button(
+                Text = "Save",
+                Font = new Font("Segoe UI", 9.0f, FontStyle.Bold))  // "with bold font"
+        save.Click.Add(fun _ -> this.Submit name.Text)     // WHEN_CLICKED + CALL Submit(name)
+
+        panel.Controls.Add(new Label(Text = "Name"))       // LABEL
+        panel.Controls.Add name
+        panel.Controls.Add save
+        this.Controls.Add panel
+
+    member private _.Submit(name: string) = ()             // …
+```
+
+**VB.NET**
+
+```vbnet
+Public NotInheritable Class ContactForm                    ' WINDOW "Contact"
+    Inherits Form
+
+    Public Sub New()
+        Text = "Contact"
+        ClientSize = New Size(400, 300)                    ' "sized 400 by 300"
+
+        Dim panel As New FlowLayoutPanel With {            ' PANEL
+            .FlowDirection = FlowDirection.TopDown,         ' "laid out top-to-bottom"
+            .Dock = DockStyle.Fill
+        }
+
+        Dim name As New TextBox With {.Width = 240}        ' INPUT + WIDTH 240
+        Dim save As New Button With {                      ' BUTTON "Save"
+            .Text = "Save",
+            .Font = New Font("Segoe UI", 9, FontStyle.Bold) ' "with bold font"
+        }
+        AddHandler save.Click, Sub(s, e) Submit(name.Text)  ' WHEN_CLICKED + CALL Submit(name)
+
+        panel.Controls.Add(New Label With {.Text = "Name"}) ' LABEL
+        panel.Controls.Add(name)
+        panel.Controls.Add(save)
+        Controls.Add(panel)
+    End Sub
+
+    Private Sub Submit(ByVal name As String)                ' …
+    End Sub
+End Class
+```
+
 ### 4.10 Files, directories & network
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `FILE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `OPEN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `CLOSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `READ` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `WRITE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `EOF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `PRINT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.EXISTS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.COPY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.MOVE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `DIRECTORY.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `DIRECTORY.DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `DIRECTORY.LIST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `NETWORK.REQUEST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `NETWORK.RESPONSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `NETWORK.HEADERS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.CONNECT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.SEND` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.RECEIVE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.CLOSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `PING` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `URL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `CURL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
+| `FILE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `OPEN` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `CLOSE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `READ` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `WRITE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `EOF` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `PRINT` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `FILE.EXISTS` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `FILE.COPY` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `FILE.MOVE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `FILE.DELETE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `DIRECTORY.CREATE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `DIRECTORY.DELETE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `DIRECTORY.LIST` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `NETWORK.REQUEST` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `NETWORK.RESPONSE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `NETWORK.HEADERS` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `SOCKET.CONNECT` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `SOCKET.SEND` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `SOCKET.RECEIVE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `SOCKET.CLOSE` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `PING` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `URL` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
+| `CURL` | .NET host | handled by the .NET host — see the host-language reference §4.10 |
 
 ### 4.11 Database
 
-WinForms adds nothing here — these anchors are realized by the C# host language (data-bound controls
-like `DataGridView` display the results, but the `DATABASE.*` operations themselves are C#'s).
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET) (data-bound controls
+like `DataGridView` display the results, but the `DATABASE.*` operations themselves are the host
+language's).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `DATABASE.CONNECT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.DISCONNECT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.QUERY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.INSERT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.UPDATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.BEGIN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.COMMIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.ROLLBACK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.DROP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.DROP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.KEY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.FOREIGNKEY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.UNIQUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.CHECK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.DEFAULT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.INDEX` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.VIEW.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.VIEW.DROP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.STOREDPROCEDURE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
+| `DATABASE.CONNECT` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.DISCONNECT` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.QUERY` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.INSERT` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.UPDATE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.DELETE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.BEGIN` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.COMMIT` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.ROLLBACK` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.CREATE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.DROP` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.CREATE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.DROP` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.KEY` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.FOREIGNKEY` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.UNIQUE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.CHECK` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.DEFAULT` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.TABLE.INDEX` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.VIEW.CREATE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.VIEW.DROP` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
+| `DATABASE.STOREDPROCEDURE` | .NET host | handled by the .NET host — see the host-language reference §4.11 |
 
 ### 4.12 Security & data operations
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `SANITIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `ASSUME_SANITIZED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `VALIDATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `ASSUME_VALIDATED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `HASH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `ENCRYPT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `DECRYPT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `SIGN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `VERIFY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `TOKEN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `SECRET` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `PRECONDITIONS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `POSTCONDITIONS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `INVARIANTS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
+| `SANITIZE` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `ASSUME_SANITIZED` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `VALIDATE` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `ASSUME_VALIDATED` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `HASH` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `ENCRYPT` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `DECRYPT` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `SIGN` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `VERIFY` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `TOKEN` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `SECRET` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `PRECONDITIONS` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `POSTCONDITIONS` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
+| `INVARIANTS` | .NET host | handled by the .NET host — see the host-language reference §4.12 |
 
 ### 4.13 Diagnostics, serialization, environment & localization
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `LOG` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `ERRORHANDLER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `SERIALIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `DESERIALIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `ENV` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `TRANSLATE` | C# host (localization — not the GUI move) | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `LOCALIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
+| `LOG` | .NET host | handled by the .NET host — see the host-language reference §4.13 |
+| `ERRORHANDLER` | .NET host | handled by the .NET host — see the host-language reference §4.13 |
+| `SERIALIZE` | .NET host | handled by the .NET host — see the host-language reference §4.13 |
+| `DESERIALIZE` | .NET host | handled by the .NET host — see the host-language reference §4.13 |
+| `ENV` | .NET host | handled by the .NET host — see the host-language reference §4.13 |
+| `TRANSLATE` | .NET host (localization — not the GUI move) | handled by the .NET host — see the host-language reference §4.13 |
+| `LOCALIZE` | .NET host | handled by the .NET host — see the host-language reference §4.13 |
 
 ### 4.14 Web application & services
 
-WinForms adds nothing here — these anchors are realized by the C# host language (a desktop app rarely
-uses them, but when present they need ASP.NET Core or the named mechanism declared — see csharp.md).
+WinForms adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET) (a desktop app rarely
+uses them, but when present they need ASP.NET Core or the named mechanism declared — see the
+host-language reference).
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `ENDPOINT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `ROUTE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `MIDDLEWARE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `RPC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `EMAIL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `SESSION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
+| `ENDPOINT` | .NET host | handled by the .NET host — see the host-language reference §4.14 |
+| `ROUTE` | .NET host | handled by the .NET host — see the host-language reference §4.14 |
+| `MIDDLEWARE` | .NET host | handled by the .NET host — see the host-language reference §4.14 |
+| `RPC` | .NET host | handled by the .NET host — see the host-language reference §4.14 |
+| `EMAIL` | .NET host | handled by the .NET host — see the host-language reference §4.14 |
+| `SESSION` | .NET host | handled by the .NET host — see the host-language reference §4.14 |
 
 ### 4.15 Metadata & comments
 
-WinForms adds nothing here — these anchors are realized by the C# host language.
+These are **both** framework and host-language concerns. The WinForms designer/generated code carries
+comments (region banners) and per-control **field declarations**, while the **.NET host language**
+(C#, F#, or VB.NET) supplies the comment/variable syntax and any hand-written ones. The syntax is the
+host's, so detail defers to the host-language reference.
 
 | Anchor | WinForms mapping | Usage — UAB → WinForms |
 |---|---|---|
-| `//` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.15 |
-| `/* */` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.15 |
-| `LISTOFVARIABLES` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.15 |
+| `//` | framework code + .NET host | `//` line comments in generated `.Designer.cs` and hand-written code — host syntax; see the host-language reference §4.15 |
+| `/* */` | framework code + .NET host | `/* */` block comments in framework/hand-written code — host syntax; see the host-language reference §4.15 |
+| `LISTOFVARIABLES` | framework fields + .NET host | per-control field declarations the designer emits, plus host-language variables — see the host-language reference §4.15 |
 
 ---
 
 ## 5. Worked example — the "Contact" window
+
+The same blueprint is rendered for all four frameworks so they can be compared, and here across all
+three .NET host languages.
 
 ```text
 Build a WINDOW titled "Contact", sized 420 by 320, and fill it with a PANEL laid out
@@ -555,32 +643,34 @@ listing the supported countries as selection-only, a subscribe CHECKBOX reading 
 updates", and a "Save" BUTTON that WHEN_CLICKED calls Submit with the name, country and
 subscribe values.
 ```
+
+**C#**
+
 ```csharp
 using System.Windows.Forms;
 
-public sealed class ContactForm : Form                 // WINDOW "Contact"
+public sealed class ContactForm : Form
 {
     public ContactForm()
     {
         Text = "Contact";
-        ClientSize = new Size(420, 320);               // "sized 420 by 320"
+        ClientSize = new Size(420, 320);
 
-        var name = new TextBox { Width = 240 };         // INPUT + WIDTH 240
-        var country = new ComboBox                       // DROPDOWN
+        var name = new TextBox { Width = 240 };
+        var country = new ComboBox
         {
-            DropDownStyle = ComboBoxStyle.DropDownList, // "selection only" -> not free-text
+            DropDownStyle = ComboBoxStyle.DropDownList,
         };
-        var subscribe = new CheckBox { Text = "Email me updates" }; // CHECKBOX + caption
-        var save = new Button { Text = "Save" };         // BUTTON "Save"
-        save.Click += (_, _) =>                          // WHEN_CLICKED -> Click handler
-            Submit(name.Text, country.Text, subscribe.Checked); // CALL Submit(name, country, subscribe)
+        var subscribe = new CheckBox { Text = "Email me updates" };
+        var save = new Button { Text = "Save" };
+        save.Click += (_, _) => Submit(name.Text, country.Text, subscribe.Checked);
 
-        var panel = new FlowLayoutPanel                  // PANEL
+        var panel = new FlowLayoutPanel
         {
-            FlowDirection = FlowDirection.TopDown,       // "laid out top-to-bottom"
-            Dock = DockStyle.Fill,                       // "filling the form"
+            FlowDirection = FlowDirection.TopDown,
+            Dock = DockStyle.Fill,
         };
-        panel.Controls.Add(new Label { Text = "Name" }); // LABEL (PARENT via Controls.Add)
+        panel.Controls.Add(new Label { Text = "Name" });
         panel.Controls.Add(name);
         panel.Controls.Add(country);
         panel.Controls.Add(subscribe);
@@ -592,6 +682,77 @@ public sealed class ContactForm : Form                 // WINDOW "Contact"
     private void Submit(string name, string country, bool subscribe) { /* … */ }
 }
 ```
+
+**F#**
+
+```fsharp
+open System.Windows.Forms
+
+type ContactForm() as this =
+    inherit Form()
+    do
+        this.Text <- "Contact"
+        this.ClientSize <- Size(420, 320)
+
+        let name = new TextBox(Width = 240)
+        let country = new ComboBox(DropDownStyle = ComboBoxStyle.DropDownList)
+        let subscribe = new CheckBox(Text = "Email me updates")
+        let save = new Button(Text = "Save")
+        save.Click.Add(fun _ -> this.Submit(name.Text, country.Text, subscribe.Checked))
+
+        let panel =
+            new FlowLayoutPanel(
+                FlowDirection = FlowDirection.TopDown,
+                Dock = DockStyle.Fill)
+        panel.Controls.Add(new Label(Text = "Name"))
+        panel.Controls.Add name
+        panel.Controls.Add country
+        panel.Controls.Add subscribe
+        panel.Controls.Add save
+
+        this.Controls.Add panel
+
+    member private _.Submit(name: string, country: string, subscribe: bool) = ()
+```
+
+**VB.NET**
+
+```vbnet
+Imports System.Windows.Forms
+
+Public NotInheritable Class ContactForm
+    Inherits Form
+
+    Public Sub New()
+        Text = "Contact"
+        ClientSize = New Size(420, 320)
+
+        Dim name As New TextBox With {.Width = 240}
+        Dim country As New ComboBox With {
+            .DropDownStyle = ComboBoxStyle.DropDownList
+        }
+        Dim subscribe As New CheckBox With {.Text = "Email me updates"}
+        Dim save As New Button With {.Text = "Save"}
+        AddHandler save.Click, Sub(s, e) Submit(name.Text, country.Text, subscribe.Checked)
+
+        Dim panel As New FlowLayoutPanel With {
+            .FlowDirection = FlowDirection.TopDown,
+            .Dock = DockStyle.Fill
+        }
+        panel.Controls.Add(New Label With {.Text = "Name"})
+        panel.Controls.Add(name)
+        panel.Controls.Add(country)
+        panel.Controls.Add(subscribe)
+        panel.Controls.Add(save)
+
+        Controls.Add(panel)
+    End Sub
+
+    Private Sub Submit(ByVal name As String, ByVal country As String, ByVal subscribe As Boolean)
+    End Sub
+End Class
+```
+
 ---
 
 ## 6. What makes WinForms pause (Step 3.3)
@@ -604,8 +765,8 @@ public sealed class ContactForm : Form                 // WINDOW "Contact"
   and approximated via GDI+/relayout, or paused if the effect is material.
 - **GUI anchors with no framework declared** on a non-Windows platform (the WinForms default only
   applies on Windows).
-- **Non-GUI intent that C# itself would pause on** — e.g. database with no `DATABASE_PROVIDER`, an
-  unspecified security mechanism — pauses per [csharp.md](../platforms/csharp.md) §6, since that
-  logic is the C# host's.
+- **Non-GUI intent that the .NET host itself would pause on** — e.g. database with no
+  `DATABASE_PROVIDER`, an unspecified security mechanism — pauses per the
+  [host-language reference](../platforms/csharp.md) §6, since that logic is the host language's.
 
---
+---
