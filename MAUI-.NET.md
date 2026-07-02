@@ -1,7 +1,7 @@
 # .NET MAUI — UI Framework Wiki (.NET)
 
 > Derived from `references/platforms/csharp.md` (GUI section) and `references/anchors.md`
-> (GUI Anchors). This page is for humans writing blueprints; it is **not** loaded at translation
+> (GUI Anchors). This page is for the software engineer writing blueprints; it is **not** loaded at translation
 > time. If it conflicts with those references, the references win.
 >
 > MAUI is a **.NET** framework. Its supported host languages are **C#** (primary) and **F#** — F#
