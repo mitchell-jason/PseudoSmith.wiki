@@ -12,15 +12,11 @@
 ## 1. Overview — what targeting Tkinter means
 
 **Tkinter** (`tkinter`, a binding to Tcl/Tk) is Python's **standard-library GUI**. It is
-**cross-platform** — Windows, macOS, and Linux — and ships with CPython, so there is **no install
-step** (the interpreter already carries it).
+**cross-platform** — Windows, macOS, and Linux.
 
 The GUI anchors (§4.9) are the one category Tkinter realizes. Every other category is handled by the
 **Python host** — the non-GUI sections below (§4.1–4.8, §4.10–4.15) defer to the matching section of
 the [Python host-language reference](../platforms/python.md).
-
-When the blueprint requests a runnable app (a root window with `mainloop()` as an entry point),
-delivery is upgraded to at least `both` (`references/header-schema.md`).
 
 ---
 
