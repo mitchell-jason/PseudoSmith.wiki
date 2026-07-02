@@ -1,17 +1,23 @@
-# WPF — UI Framework Wiki (C#)
+# WPF — UI Framework Wiki (.NET)
 
-> Derived from `references/anchors.md`
+> Derived from `references/platforms/csharp.md` (GUI section) and `references/anchors.md`
 > (GUI Anchors). This page is for humans writing blueprints; it is **not** loaded at translation
 > time. If it conflicts with those references, the references win.
 >
-> Companion page: [C# platform wiki](../platforms/csharp.md). See the other .NET UI frameworks:
-> [WinForms](winforms.md) · [.NET MAUI](maui.md) · [Avalonia](avalonia.md).
+> WPF is a **.NET** framework: the host language may be **C#, F#, or VB.NET** (chosen by
+> `TARGET_LANGUAGE`). The GUI is declared in shared **XAML**; every non-GUI anchor is realized by the
+> host language, and the code-behind is written in whichever of the three the blueprint targets.
+> Examples are shown in **C#**, **F#**, and **VB.NET**.
+>
+> Companion page: the [.NET host-language reference](../platforms/csharp.md) — non-GUI anchors follow
+> the same anchor→.NET mappings in whichever of C#, F#, or VB.NET the blueprint names. See the other
+> .NET UI frameworks: [WinForms](winforms.md) · [.NET MAUI](maui.md) · [Avalonia](avalonia.md).
 
 ---
 
 ## 1. Overview — what targeting WPF means
 
-**WPF** (Windows Presentation Foundation, `System.Windows.Controls`) is a **Windows-only** C# GUI
+**WPF** (Windows Presentation Foundation, `System.Windows.Controls`) is a **Windows-only** .NET GUI
 framework. It is not the default (WinForms is) but is preferred when the blueprint wants rich
 layout, data binding, styling, or an **MVVM** architecture.
 
@@ -23,12 +29,13 @@ properties (**not** CSS), event anchors → routed-event handlers or MVVM comman
 
 WPF is a **view layer only**. It does not carry program logic: everything that is not a GUI concern
 — types, flow control, data, files, database, security, services — is realized by the **.NET host
-language** that WPF runs on. So
-this page splits two responsibilities:
+language** (C#, F#, or VB.NET) that WPF runs on, exactly as the
+[host-language reference](../platforms/csharp.md) describes. So this page splits two responsibilities:
 
 - **WPF = the view.** Windows, panels, controls, styling, and events. This page's §4.9.
-- **.NET (C#, F#, VB.NET) = everything else.** All non-GUI anchors defer to the appropriate supporting Language; WPF adds
-  nothing to them.
+- **The .NET host = everything else.** All non-GUI anchors defer to the
+  [host-language reference](../platforms/csharp.md) — the same mappings in whichever of C#, F#, or
+  VB.NET the blueprint names; WPF adds nothing to them.
 
 A runnable WPF app (`App.xaml` + `Window`) upgrades delivery to at least `both`
 (`references/header-schema.md`).
@@ -41,9 +48,9 @@ A runnable WPF app (`App.xaml` + `Window`) upgrades delivery to at least `both`
 |---|---|
 | `TARGET_UI_FRAMEWORK: WPF` | Selects this framework (never chosen silently). |
 | `TARGET_PLATFORM` | Must be **Windows**. WPF on Linux/macOS pauses at Step 3.3. |
-| `TARGET_LANGUAGE: C#` | WPF is a C# framework; the host language owns all non-GUI anchors. |
+| `TARGET_LANGUAGE` | **C#**, **F#**, or **VB.NET** — the .NET host language owns all non-GUI anchors and the code-behind. C# and VB.NET use the `x:Class` partial-class model; F# loads the XAML and wires by name. |
 | `TARGET_LANGUAGE_VERSION` | `.NET 8` default; WPF also targets .NET Framework 4.x for legacy. |
-| `NAMING_CONVENTIONS` | `PascalCase` types/members; `x:Name` for XAML elements. |
+| `NAMING_CONVENTIONS` | `PascalCase` types/members (shared .NET idiom); `x:Name` for XAML elements. |
 
 See `references/header-schema.md` for the full schema.
 
@@ -51,8 +58,9 @@ See `references/header-schema.md` for the full schema.
 
 ## 3. Version sensitivity
 
-WPF ships as part of the .NET SDK; the translator targets **.NET 8 / C# 12** by default, the same
-baseline as the [C# platform page](../platforms/csharp.md) (§3). A few WPF-specific points:
+WPF ships as part of the .NET SDK; the translator targets **.NET 8** by default (C# 12 for a C# host;
+the current F# / VB.NET compilers otherwise), the same baseline as the
+[host-language reference](../platforms/csharp.md) (§3). A few WPF-specific points:
 
 | Concern | Modern (default) | Older / legacy target |
 |---|---|---|
@@ -61,215 +69,217 @@ baseline as the [C# platform page](../platforms/csharp.md) (§3). A few WPF-spec
 | UI declaration | **XAML** (`*.xaml`) + code-behind / MVVM | equivalent code-behind object construction |
 | `WebView2` control | Edge Chromium `WebView2` (declared package) | legacy `WebBrowser` (IE-based) — reported |
 
-Language-version gates (`record`, `required`, file-scoped namespaces, collection expressions) are
-the host language's and are covered on [csharp.md](../platforms/csharp.md) §3.
+Language-version gates (`record`, `required`, file-scoped namespaces, collection expressions for C#;
+the equivalent F#/VB.NET features) are the host language's and are covered on the
+[host-language reference](../platforms/csharp.md) §3.
 
 ---
 
 ## 4. Anchor reference — mapping & usage
 
 This section lists **every** anchor in `references/anchors.md`, grouped by category, so the page
-lines up 1:1 with the [C# platform page](../platforms/csharp.md) and the other framework pages.
+lines up 1:1 with the [host-language reference](../platforms/csharp.md) and the other framework pages.
 WPF's home category is the **GUI** anchors (§4.9) — the only anchors WPF itself realizes. Every
-other category (§4.1–4.8, §4.10–4.15) is realized by the **C# host language**, not WPF: the mapping
-is the C# host and the **Usage** column defers to the matching section of
-[csharp.md](../platforms/csharp.md). `…` marks an elided body.
+other category (§4.1–4.8, §4.10–4.15) is realized by the **.NET host language** (C#, F#, or VB.NET),
+not WPF: the mapping is that host and the **Usage** column defers to the matching section of the
+[host-language reference](../platforms/csharp.md) — the same mappings in whichever of C#, F#, or
+VB.NET the blueprint names. `…` marks an elided body.
 
 ### 4.1 Organization & dependencies
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `MODULE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `NAMESPACE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `USES` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `DEPENDS_ON` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `START` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
-| `END` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.1 |
+| `MODULE` | .NET host | Not Supported|
+| `NAMESPACE` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `USES` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `DEPENDS_ON` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `START` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
+| `END` | .NET host | handled by the .NET host — see the host-language reference §4.1 |
 
 ### 4.2 Types & members
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `CLASS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `STRUCT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `ENUM` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `INTERFACE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `DELEGATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `RECORD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PROCEDURE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `FUNCTION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PROPERTY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `CONSTRUCTOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `DESTRUCTOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `EXTENDS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `IMPLEMENTS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `GENERIC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PUBLIC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PRIVATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `PROTECTED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
-| `INTERNAL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.2 |
+| `CLASS` | .NET host | Not Supported|
+| `STRUCT` | .NET host | Not Supported|
+| `ENUM` | .NET host | Not Supported|
+| `INTERFACE` | .NET host | Not Supported|
+| `DELEGATE` | .NET host | Not Supported|
+| `RECORD` | .NET host | Not Supported|
+| `PROCEDURE` | .NET host | Not Supported|
+| `FUNCTION` | .NET host | Not Supported|
+| `PROPERTY` | .NET host | Not Supported|
+| `CONSTRUCTOR` | .NET host | Not Supported|
+| `DESTRUCTOR` | .NET host | Not Supported|
+| `EXTENDS` | .NET host | Not Supported|
+| `IMPLEMENTS` | .NET host | Not Supported|
+| `GENERIC` | .NET host | Not Supported|
+| `PUBLIC` | .NET host | Not Supported|
+| `PRIVATE` | .NET host | Not Supported|
+| `PROTECTED` | .NET host | Not Supported|
+| `INTERNAL` | .NET host | Not Supported|
 
 ### 4.3 Modifiers, constants & metadata
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `CONSTANT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `READONLY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `STATIC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `ABSTRACT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `ATTRIBUTE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `ANNOTATION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
-| `DECORATOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.3 |
+| `CONSTANT` | .NET host | Not Supported |
+| `READONLY` | .NET host | Not Supported |
+| `STATIC` | .NET host | Not Supported |
+| `ABSTRACT` | .NET host | Not Supported |
+| `ATTRIBUTE` | .NET host | Not Supported |
+| `ANNOTATION` | .NET host | Not Supported |
+| `DECORATOR` | .NET host | Not Supported |
 
 ### 4.4 Data types
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `INT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `SHORT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `LONG` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `UNSIGNED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `BYTE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `FLOAT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DOUBLE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DECIMAL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `CURRENCY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `STRING` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `CHAR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `BOOLEAN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DATETIME` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `TIME` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `GUID` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `UUID` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `POINTER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `REFERENCE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `REF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `ARRAY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `LIST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `COLLECTION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `DICTIONARY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `TUPLE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `NULLABLE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `TRUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `FALSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `NULL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
-| `NIL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.4 |
+| `INT` | .NET host | Not Supported |
+| `SHORT` | .NET host | Not Supported |
+| `LONG` | .NET host | Not Supported |
+| `UNSIGNED` | .NET host | Not Supported |
+| `BYTE` | .NET host | Not Supported |
+| `FLOAT` | .NET host | Not Supported |
+| `DOUBLE` | .NET host | Not Supported |
+| `DECIMAL` | .NET host | Not Supported |
+| `CURRENCY` | .NET host | Not Supported |
+| `STRING` | .NET host | Not Supported |
+| `CHAR` | .NET host | Not Supported |
+| `BOOLEAN` | .NET host | Not Supported |
+| `DATE` | .NET host | Not Supported |
+| `DATETIME` | .NET host | Not Supported |
+| `TIME` | .NET host | Not Supported |
+| `GUID` | .NET host | Not Supported |
+| `UUID` | .NET host | Not Supported |
+| `POINTER` | .NET host | Not Supported |
+| `REFERENCE` | .NET host | Not Supported |
+| `REF` | .NET host | Not Supported |
+| `ARRAY` | .NET host | Not Supported |
+| `LIST` | .NET host | Not Supported |
+| `COLLECTION` | .NET host | Not Supported |
+| `DICTIONARY` | .NET host | Not Supported |
+| `TUPLE` | .NET host | Not Supported |
+| `NULLABLE` | .NET host | Not Supported |
+| `TRUE` | .NET host | Not Supported |
+| `FALSE` | .NET host | Not Supported |
+| `NULL` | .NET host | Not Supported |
+| `NIL` | .NET host | Not Supported |
 
 ### 4.5 Operators
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `=` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `ASSIGN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `==` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `===` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `!=` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `AND` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `OR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `XOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `NOT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `SHIFTLEFT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `SHIFTRIGHT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `MOD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `EXP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
-| `CAST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.5 |
+| `=` | .NET host | Not Supported |
+| `ASSIGN` | .NET host | Not Supported |
+| `==` | .NET host | Not Supported |
+| `===` | .NET host | Not Supported |
+| `!=` | .NET host | Not Supported |
+| `AND` | .NET host | Not Supported |
+| `OR` | .NET host | Not Supported |
+| `XOR` | .NET host | Not Supported |
+| `NOT` | .NET host | Not Supported |
+| `SHIFTLEFT` | .NET host | Not Supported |
+| `SHIFTRIGHT` | .NET host | Not Supported |
+| `MOD` | .NET host | Not Supported |
+| `EXP` | .NET host | Not Supported |
+| `CAST` | .NET host | Not Supported |
 
 ### 4.6 Flow control
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `IF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ELSEIF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ELSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ENDIF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `SWITCH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CASE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `DEFAULT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ENDCASE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `MATCH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `PATTERN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `FOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `ENDFOR` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `WHILE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `DO` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `REPEAT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `UNTIL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `BREAK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CONTINUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `RETURN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `EXIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CALL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `YIELD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `USING` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `TRY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `CATCH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `FINALLY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
-| `THROW` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.6 |
+| `IF` | .NET host | Not Supported |
+| `ELSEIF` | .NET host | Not Supported |
+| `ELSE` | .NET host | Not Supported |
+| `ENDIF` | .NET host | Not Supported |
+| `SWITCH` | .NET host | Not Supported |
+| `CASE` | .NET host | Not Supported |
+| `DEFAULT` | .NET host | Not Supported |
+| `ENDCASE` | .NET host | Not Supported |
+| `MATCH` | .NET host | Not Supported |
+| `PATTERN` | .NET host | Not Supported |
+| `FOR` | .NET host | Not Supported |
+| `ENDFOR` | .NET host | Not Supported |
+| `WHILE` | .NET host | Not Supported |
+| `DO` | .NET host | Not Supported |
+| `REPEAT` | .NET host | Not Supported |
+| `UNTIL` | .NET host | Not Supported |
+| `BREAK` | .NET host | Not Supported |
+| `CONTINUE` | .NET host | Not Supported |
+| `RETURN` | .NET host | Not Supported |
+| `EXIT` | .NET host | Not Supported |
+| `CALL` | .NET host | Not Supported |
+| `YIELD` | .NET host | Not Supported |
+| `USING` | .NET host | Not Supported |
+| `TRY` | .NET host | Not Supported |
+| `CATCH` | .NET host | Not Supported |
+| `FINALLY` | .NET host | Not Supported |
+| `THROW` | .NET host | Not Supported |
 
 ### 4.7 Memory & concurrency
 
-WPF adds nothing here — these anchors are realized by the C# host language. (WPF's own UI-thread
-dispatcher and `async`/`await` handlers are still the host language's `Task`/`Dispatcher`; see
-csharp.md §4.7.)
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
+(WPF's own UI-thread dispatcher and async handlers are still the host language's `Task`/`Dispatcher`;
+see the host-language reference §4.7.)
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `ASYNC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `NEW` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `FREE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `ALLOCATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `REALLOC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `SIZEOF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `STACK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `HEAP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `GARBAGECOLLECTION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `THREAD` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `THREADPOOL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `MUTEX` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `SEMAPHORE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `BARRIER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `LOCK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `UNLOCK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `JOIN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `SLEEP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `WAIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `NOTIFY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `AWAIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `COROUTINE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `TIMER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `STOP_TIMER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
-| `CRON` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.7 |
+| `ASYNC` | .NET host | Not Supported |
+| `NEW` | .NET host | Not Supported |
+| `DELETE` | .NET host | Not Supported |
+| `FREE` | .NET host | Not Supported |
+| `ALLOCATE` | .NET host | Not Supported |
+| `REALLOC` | .NET host | Not Supported |
+| `SIZEOF` | .NET host | Not Supported |
+| `STACK` | .NET host | Not Supported |
+| `HEAP` | .NET host | Not Supported |
+| `GARBAGECOLLECTION` | .NET host | Not Supported |
+| `THREAD` | .NET host | Not Supported |
+| `THREADPOOL` | .NET host | Not Supported |
+| `MUTEX` | .NET host | Not Supported |
+| `SEMAPHORE` | .NET host | Not Supported |
+| `BARRIER` | .NET host | Not Supported |
+| `LOCK` | .NET host | Not Supported |
+| `UNLOCK` | .NET host | Not Supported |
+| `JOIN` | .NET host | Not Supported |
+| `SLEEP` | .NET host | Not Supported |
+| `WAIT` | .NET host | Not Supported |
+| `NOTIFY` | .NET host | Not Supported |
+| `AWAIT` | .NET host | Not Supported |
+| `COROUTINE` | .NET host | Not Supported |
+| `TIMER` | .NET host | Not Supported |
+| `STOP_TIMER` | .NET host | Not Supported |
+| `CRON` | .NET host | Not Supported |
 
 ### 4.8 Collections, math, caching
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `MAP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 (GUI `MAP` widget is §4.9) |
-| `FILTER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `SORT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `FIND` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `GROUP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `UNIQUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `LINQ` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `MATH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `RANDOM` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
-| `CACHE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.8 |
+| `MAP` | .NET host | Not Supported (GUI `MAP` widget is §4.9) |
+| `FILTER` | .NET host | Not Supported |
+| `SORT` | .NET host | Not Supported |
+| `FIND` | .NET host | Not Supported |
+| `GROUP` | .NET host | Not Supported |
+| `UNIQUE` | .NET host | Not Supported |
+| `LINQ` | .NET host | Not Supported |
+| `MATH` | .NET host | Not Supported |
+| `RANDOM` | .NET host | Not Supported |
+| `CACHE` | .NET host | Not Supported |
 
 ### 4.9 GUI → WPF
 
@@ -360,7 +370,7 @@ resources.
 | `CURSOR` | `Cursor` | `CURSOR hand` → `Cursor="Hand"` |
 | `PARENT` | element nesting / `panel.Children.Add` | `PARENT panel` → child of `<StackPanel>` |
 | `ROTATE` | `RotateTransform` (`RenderTransform`) | `ROTATE 45` → `<Button.RenderTransform><RotateTransform Angle="45"/></Button.RenderTransform>` |
-| `TRANSLATE` | `TranslateTransform` (GUI move, **not** localization `TRANSLATE`) | `TRANSLATE x 10` → `<TranslateTransform X="10"/>` |
+| `MOVE` | `TranslateTransform` (GUI move, **not** localization `TRANSLATE`) | `TRANSLATE x 10` → `<TranslateTransform X="10"/>` |
 | `BRINGTOFRONT` | `Panel.SetZIndex` (high) | `BRINGTOFRONT card` → `Panel.SetZIndex(card, 100)` |
 | `SENDTOBACK` | `Panel.SetZIndex` (low) | `SENDTOBACK card` → `Panel.SetZIndex(card, 0)` |
 
@@ -391,7 +401,8 @@ bindings.
 | `EVENT` | `public event` (routed event) | `EVENT Saved` → `public event RoutedEventHandler Saved` |
 
 **Example** — the anchors are the structure and guardrails; the natural language supplies the
-specifics. WPF realizes the GUI shell while the C# host owns the handler body.
+specifics. WPF realizes the GUI shell as shared XAML while the .NET host owns the handler body — shown
+below in C#, F#, and VB.NET.
 
 ```text
 WINDOW "Settings" sized 400 by 300
@@ -426,133 +437,159 @@ END
   </StackPanel>
 </Window>
 ```
+The XAML above is shared. The code-behind handler is the host language's — C# and VB.NET use the
+`x:Class` partial-class model wired to `Click="Apply_Click"`; F# has no partial-class model, so it
+loads the XAML and wires the handler by element name instead.
+
 ```csharp
-// SettingsWindow.xaml.cs — the handler body is C# host logic (see csharp.md §4.6)
+// SettingsWindow.xaml.cs — the handler body is C# host logic (see the host-language reference §4.6)
 private void Apply_Click(object sender, RoutedEventArgs e) =>      // WHEN_CLICKED handler
     SaveSettings(Theme.Text, Compact.IsChecked == true, Volume.Value);
+```
+```vbnet
+' SettingsWindow.xaml.vb — the handler body is VB.NET host logic (see the host-language reference §4.6)
+Private Sub Apply_Click(sender As Object, e As RoutedEventArgs)    ' WHEN_CLICKED handler
+    SaveSettings(Theme.Text, Compact.IsChecked = True, Volume.Value)
+End Sub
+```
+```fsharp
+// SettingsWindow.fs — F# loads the XAML (which uses x:Name, not Click=) and wires by name
+let window = Application.LoadComponent(Uri("SettingsWindow.xaml", UriKind.Relative)) :?> Window
+let theme = window.FindName("Theme") :?> ComboBox
+let compact = window.FindName("Compact") :?> CheckBox
+let volume = window.FindName("Volume") :?> Slider
+let apply = window.FindName("Apply") :?> Button
+apply.Click.Add(fun _ ->                                           // WHEN_CLICKED handler
+    saveSettings theme.Text (compact.IsChecked = Nullable true) volume.Value)
 ```
 
 ### 4.10 Files, directories & network
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `FILE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `OPEN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `CLOSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `READ` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `WRITE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `EOF` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `PRINT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.EXISTS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.COPY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.MOVE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `FILE.DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `DIRECTORY.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `DIRECTORY.DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `DIRECTORY.LIST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `NETWORK.REQUEST` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `NETWORK.RESPONSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `NETWORK.HEADERS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.CONNECT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.SEND` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.RECEIVE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `SOCKET.CLOSE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `PING` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `URL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
-| `CURL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.10 |
+| `FILE` | .NET host | Not Supported |
+| `OPEN` | .NET host | Not Supported |
+| `CLOSE` | .NET host | Not Supported |
+| `READ` | .NET host | Not Supported |
+| `WRITE` | .NET host | Not Supported |
+| `EOF` | .NET host | Not Supported |
+| `PRINT` | .NET host | Not Supported |
+| `FILE.EXISTS` | .NET host | Not Supported |
+| `FILE.COPY` | .NET host | Not Supported |
+| `FILE.MOVE` | .NET host | Not Supported |
+| `FILE.DELETE` | .NET host | Not Supported |
+| `DIRECTORY.CREATE` | .NET host | Not Supported |
+| `DIRECTORY.DELETE` | .NET host | Not Supported |
+| `DIRECTORY.LIST` | .NET host | Not Supported |
+| `NETWORK.REQUEST` | .NET host | Not Supported |
+| `NETWORK.RESPONSE` | .NET host | Not Supported |
+| `NETWORK.HEADERS` | .NET host | Not Supported |
+| `SOCKET.CONNECT` | .NET host | Not Supported |
+| `SOCKET.SEND` | .NET host | Not Supported |
+| `SOCKET.RECEIVE` | .NET host | Not Supported |
+| `SOCKET.CLOSE` | .NET host | Not Supported |
+| `PING` | .NET host | Not Supported |
+| `URL` | .NET host | Not Supported |
+| `CURL` | .NET host | Not Supported |
 
 ### 4.11 Database
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `DATABASE.CONNECT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.DISCONNECT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.QUERY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.INSERT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.UPDATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.DELETE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.BEGIN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.COMMIT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.ROLLBACK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.DROP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.DROP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.KEY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.FOREIGNKEY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.UNIQUE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.CHECK` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.DEFAULT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.TABLE.INDEX` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.VIEW.CREATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.VIEW.DROP` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
-| `DATABASE.STOREDPROCEDURE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.11 |
+| `DATABASE.CONNECT` | .NET host | Not Supported |
+| `DATABASE.DISCONNECT` | .NET host | Not Supported |
+| `DATABASE.QUERY` | .NET host | Not Supported |
+| `DATABASE.INSERT` | .NET host | Not Supported |
+| `DATABASE.UPDATE` | .NET host | Not Supported |
+| `DATABASE.DELETE` | .NET host | Not Supported |
+| `DATABASE.BEGIN` | .NET host | Not Supported |
+| `DATABASE.COMMIT` | .NET host | Not Supported |
+| `DATABASE.ROLLBACK` | .NET host | Not Supported |
+| `DATABASE.CREATE` | .NET host | Not Supported |
+| `DATABASE.DROP` | .NET host | Not Supported |
+| `DATABASE.TABLE.CREATE` | .NET host | Not Supported |
+| `DATABASE.TABLE.DROP` | .NET host | Not Supported |
+| `DATABASE.TABLE.KEY` | .NET host | Not Supported |
+| `DATABASE.TABLE.FOREIGNKEY` | .NET host | Not Supported |
+| `DATABASE.TABLE.UNIQUE` | .NET host | Not Supported |
+| `DATABASE.TABLE.CHECK` | .NET host | Not Supported |
+| `DATABASE.TABLE.DEFAULT` | .NET host | Not Supported |
+| `DATABASE.TABLE.INDEX` | .NET host | Not Supported |
+| `DATABASE.VIEW.CREATE` | .NET host | Not Supported |
+| `DATABASE.VIEW.DROP` | .NET host | Not Supported |
+| `DATABASE.STOREDPROCEDURE` | .NET host | Not Supported |
 
 ### 4.12 Security & data operations
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `SANITIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `ASSUME_SANITIZED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `VALIDATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `ASSUME_VALIDATED` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `HASH` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `ENCRYPT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `DECRYPT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `SIGN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `VERIFY` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `TOKEN` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `SECRET` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `PRECONDITIONS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `POSTCONDITIONS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
-| `INVARIANTS` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.12 |
+| `SANITIZE` | .NET host | Not Supported |
+| `ASSUME_SANITIZED` | .NET host | Not Supported |
+| `VALIDATE` | .NET host | Not Supported |
+| `ASSUME_VALIDATED` | .NET host | Not Supported |
+| `HASH` | .NET host | Not Supported |
+| `ENCRYPT` | .NET host | Not Supported |
+| `DECRYPT` | .NET host | Not Supported |
+| `SIGN` | .NET host | Not Supported |
+| `VERIFY` | .NET host | Not Supported |
+| `TOKEN` | .NET host | Not Supported |
+| `SECRET` | .NET host | Not Supported |
+| `PRECONDITIONS` | .NET host | Not Supported |
+| `POSTCONDITIONS` | .NET host | Not Supported |
+| `INVARIANTS` | .NET host | Not Supported |
 
 ### 4.13 Diagnostics, serialization, environment & localization
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `LOG` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `ERRORHANDLER` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `SERIALIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `DESERIALIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `ENV` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
-| `TRANSLATE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 (localization, not the GUI move) |
-| `LOCALIZE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.13 |
+| `LOG` | .NET host | Not Supported |
+| `ERRORHANDLER` | .NET host | Not Supported |
+| `SERIALIZE` | .NET host | Not Supported |
+| `DESERIALIZE` | .NET host | Not Supported |
+| `ENV` | .NET host | Not Supported |
+| `TRANSLATE` | .NET host | Not Supported (localization, not the GUI move) |
+| `LOCALIZE` | .NET host | Not Supported |
 
 ### 4.14 Web application & services
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+WPF adds nothing here — these anchors are realized by the .NET host language (C#, F#, or VB.NET).
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `ENDPOINT` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `ROUTE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `MIDDLEWARE` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `RPC` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `EMAIL` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
-| `SESSION` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.14 |
+| `ENDPOINT` | .NET host | Not Supported |
+| `ROUTE` | .NET host | Not Supported |
+| `MIDDLEWARE` | .NET host | Not Supported |
+| `RPC` | .NET host | Not Supported |
+| `EMAIL` | .NET host | Not Supported |
+| `SESSION` | .NET host | Not Supported |
 
 ### 4.15 Metadata & comments
 
-WPF adds nothing here — these anchors are realized by the C# host language.
+These are **both** framework and host-language concerns. The XAML markup carries its own comments
+(`<!-- … -->`) and names/holds elements through `x:Name` and resources, while the **.NET host language**
+(C#, F#, or VB.NET) supplies the code comment/variable syntax and any hand-written declarations.
 
 | Anchor | WPF mapping | Usage — UAB → WPF |
 |---|---|---|
-| `//` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.15 (XAML comments are `<!-- … -->`) |
-| `/* */` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.15 (XAML comments are `<!-- … -->`) |
-| `LISTOFVARIABLES` | C# host | handled by C# — see [csharp.md](../platforms/csharp.md) §4.15 |
+| `//` | framework XAML + .NET host | `<!-- … -->` in XAML markup, plus `//` line comments in host code — host syntax; |
+| `/* */` | framework XAML + .NET host | `<!-- … -->` in XAML markup, plus `/* */` block comments in host code — host syntax; |
+| `LISTOFVARIABLES` | framework elements + .NET host | named XAML elements (`x:Name`) and resources the markup declares, plus host-language variables |
 
 ---
 
 ## 5. Worked example — the "Contact" window
+
+The same blueprint is rendered for all four .NET frameworks so they can be compared. WPF realizes the
+GUI shell as shared XAML; the .NET host owns the `Submit` logic (host-language reference §4.6), shown
+in C#, VB.NET, and F#.
 
 ```text
 Build a WINDOW titled "Contact" sized to its content, containing a PANEL laid out as a
@@ -566,13 +603,13 @@ country and subscribe values.
 <Window x:Class="App.ContactWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Contact" SizeToContent="WidthAndHeight">   <!-- WINDOW + sized to content -->
-    <StackPanel Margin="12">                               <!-- PANEL, vertical stack + MARGIN -->
-        <Label Content="Name"/>                            <!-- LABEL -->
-        <TextBox x:Name="Name" Width="240"/>               <!-- INPUT + WIDTH 240 -->
-        <ComboBox x:Name="Country"/>                        <!-- DROPDOWN, items from prose -->
-        <CheckBox x:Name="Subscribe" Content="Email me updates"/> <!-- CHECKBOX -->
-        <Button Content="Save" Click="Save_Click"/>        <!-- BUTTON + WHEN_CLICKED -->
+        Title="Contact" SizeToContent="WidthAndHeight">
+    <StackPanel Margin="12">
+        <Label Content="Name"/>
+        <TextBox x:Name="Name" Width="240"/>
+        <ComboBox x:Name="Country"/>
+        <CheckBox x:Name="Subscribe" Content="Email me updates"/>
+        <Button Content="Save" Click="Save_Click"/>
     </StackPanel>
 </Window>
 ```
@@ -582,11 +619,42 @@ public partial class ContactWindow : Window
 {
     public ContactWindow() => InitializeComponent();
 
-    private void Save_Click(object sender, RoutedEventArgs e) =>     // WHEN_CLICKED handler
+    private void Save_Click(object sender, RoutedEventArgs e) =>
         Submit(Name.Text, Country.Text, Subscribe.IsChecked == true);
 
-    private void Submit(string name, string country, bool subscribe) { /* … C# host logic */ }
+    private void Submit(string name, string country, bool subscribe) { /* … host logic */ }
 }
+```
+```vbnet
+' ContactWindow.xaml.vb
+Partial Public Class ContactWindow
+    Inherits Window
+
+    Public Sub New()
+        InitializeComponent()
+    End Sub
+
+    Private Sub Save_Click(sender As Object, e As RoutedEventArgs)
+        Submit(Name.Text, Country.Text, Subscribe.IsChecked = True)
+    End Sub
+
+    Private Sub Submit(name As String, country As String, subscribe As Boolean)
+        ' … host logic
+    End Sub
+End Class
+```
+```fsharp
+// ContactWindow.fs — F# loads the XAML (using x:Name, no Click=) and wires Save by name
+type ContactWindow() =
+    let window = Application.LoadComponent(Uri("ContactWindow.xaml", UriKind.Relative)) :?> Window
+    let name = window.FindName("Name") :?> TextBox
+    let country = window.FindName("Country") :?> ComboBox
+    let subscribe = window.FindName("Subscribe") :?> CheckBox
+    let save = window.FindName("Save") :?> Button
+    do save.Click.Add(fun _ ->
+        ContactWindow.Submit(name.Text, country.Text, subscribe.IsChecked = Nullable true))
+    member _.Window = window
+    static member private Submit(name: string, country: string, subscribe: bool) = ()  // … host logic
 ```
 
 ---
@@ -599,6 +667,17 @@ public partial class ContactWindow : Window
   `WEBBROWSER`) needing a declared NuGet package (Extended WPF Toolkit, Hardcodet, WebView2).
 - **MVVM vs code-behind ambiguity** when the blueprint implies binding/commands but no pattern is
   stated and the choice materially shapes the architecture.
-- **Non-GUI intent handled by the host** — logic, data, database, or service anchors are the C#
-  host's concern; if they are unclear they pause per the [C# page](../platforms/csharp.md) §6, not
-  WPF.
+- **Non-GUI intent handled by the host** — logic, data, database, or service anchors are the .NET
+  host's concern (C#, F#, or VB.NET); if they are unclear they pause per the
+  host-language reference, not WPF.
+
+---
+
+## 7. Source references
+
+- `references/platforms/csharp.md` — GUI rules (framework/platform authority).
+- `references/anchors.md` — GUI Anchors (containers, controls, styling, events).
+- `references/header-schema.md` — `TARGET_UI_FRAMEWORK`, `TARGET_PLATFORM`, delivery upgrade.
+- [.NET host-language reference](../platforms/csharp.md) — every non-GUI anchor category (§4.1–4.8,
+  §4.10–4.15) is realized by the .NET host language in whichever of C#, F#, or VB.NET the blueprint names.
+- Sibling .NET UI frameworks — [WinForms](winforms.md), [.NET MAUI](maui.md), [Avalonia](avalonia.md).
